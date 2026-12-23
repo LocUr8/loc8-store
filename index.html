@@ -1,86 +1,12 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LOC8.STORE – Tìm cửa hàng / Store Locator Vietnam</title>
-<meta name="description" content="Tìm cửa hàng cà phê, thức ăn nhanh và tiện lợi gần bạn trên khắp Việt Nam. Find coffee, fast food and convenience stores near you across Vietnam.">
-<link rel="canonical" href="https://loc8.store/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1C9.900 1 5 5.900 5 12c0 8 11 19 11 19s11-11 11-19C27 5.900 22.100 1 16 1z' fill='%238c1d24'/%3E%3Ccircle cx='16' cy='12' r='4.500' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<title>LOC8.STORE</title>
+<link rel="canonical" href="https://loc8.store/VN/">
+<script>location.replace("VN/" + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=VN/"></noscript>
 </head>
-<body>
-
-<header class="topbar">
-  <div class="brandmark">
-    <span class="logo-dot"></span>
-    <div>
-      <h1>LOC8.STORE</h1>
-      <p>Find stores for major brands near you</p>
-    </div>
-  </div>
-  <div class="lang-note" id="dataNote"></div>
-</header>
-
-<section class="hero">
-  <h2>Hệ thống cửa hàng <span>/ Store network</span></h2>
-  <div class="filters">
-    <label class="field">
-      <span>Thương hiệu / Brand</span>
-      <select id="brandSelect"><option value="">Tất cả thương hiệu / All brands</option></select>
-    </label>
-    <label class="field">
-      <span>Tỉnh / Thành phố</span>
-      <select id="citySelect"><option value="">Tất cả / All cities</option></select>
-    </label>
-    <label class="field">
-      <span>Phường / Xã</span>
-      <select id="districtSelect" disabled><option value="">Tất cả / All wards</option></select>
-    </label>
-    <label class="field grow">
-      <span>Tìm kiếm / Search</span>
-      <input id="searchInput" type="search" placeholder="Tên cửa hàng, đường… / store name, street…" autocomplete="off">
-    </label>
-    <div class="filter-actions">
-      <button id="nearMeBtn" class="btn primary" type="button">📍 Gần tôi / Near me</button>
-      <button id="resetBtn" class="btn ghost" type="button">Đặt lại / Reset</button>
-    </div>
-  </div>
-  <div class="chips" id="brandChips" aria-label="Quick brand filter"></div>
-</section>
-
-<main class="locator">
-  <aside class="results" id="resultsPane">
-    <div class="results-head">
-      <strong id="resultCount">0</strong> <span>cửa hàng / stores</span>
-      <label class="openToggle"><input type="checkbox" id="openNow"> Đang mở / Open now</label>
-    </div>
-    <ul class="store-list" id="storeList"></ul>
-    <button id="loadMore" class="btn ghost load-more" type="button" hidden>Xem thêm / Load more</button>
-  </aside>
-  <div class="map-wrap" id="mapPane">
-    <div id="map" role="region" aria-label="Map of stores"></div>
-  </div>
-</main>
-
-<nav class="mobile-toggle" aria-label="View switch">
-  <button type="button" data-view="list" class="active">☰ Danh sách</button>
-  <button type="button" data-view="map">🗺 Bản đồ</button>
-</nav>
-
-<footer class="foot">
-  <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL.</p>
-  <p>Trang độc lập, không liên kết với các thương hiệu. Vui lòng kiểm tra với cửa hàng trước khi đến. / Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
-</footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="data/stores.js"></script>
-<script src="js/app.js"></script>
-</body>
+<body><p><a href="VN/">LOC8.STORE Vietnam</a></p></body>
 </html>

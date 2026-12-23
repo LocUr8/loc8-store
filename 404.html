@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found – LOC8.STORE</title>
+<script>
+  // Country addresses are upper case (/VN/); send /vn, /Vn/ and so on to the right one.
+  var m = location.pathname.match(/^\/([a-z]{2})(\/.*)?$/i);
+  if (m && m[1] !== m[1].toUpperCase()) location.replace("/" + m[1].toUpperCase() + (m[2] || "/") + location.search + location.hash);
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:15vh 16px">
+<h1>Page not found</h1><p><a href="/">Go to LOC8.STORE</a></p>
+</body>
+</html>
