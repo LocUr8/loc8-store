@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,400..900&family=Noto+Sans+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="../app/style.css?v=202612232218">
+<link rel="stylesheet" href="../app/style.css?v=202612232251">
 <style>:root { --local-font: "Noto Sans TC"; }</style>
 </head>
 <body>
@@ -43,7 +43,7 @@
     <label class="field"><span>鄉鎮區 / Area</span><select id="citySelect" disabled></select></label>
     <label class="field grow"><span>搜尋 / Search</span><input id="searchInput" type="search" placeholder="門市名稱、街道…" autocomplete="off"></label>
     <div class="filter-actions">
-      <button id="nearMeBtn" class="btn primary" type="button">📍 附近門市 / Near me</button>
+      <button id="searchBtn" class="btn primary" type="button">🔍 搜尋 / Search</button>
       <button id="resetBtn" class="btn ghost" type="button">重設 / Reset</button>
     </div>
   </div>
@@ -66,9 +66,9 @@
   <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL. Place names: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Regions: Natural Earth.</p>
   <p>本網站為獨立網站，與所列品牌無關。出發前請先向門市確認。 / Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
 </footer>
-<script>window.LOC8 = {"data": "data", "v": "202612232218", "lang": "zh-Hant", "miles": false, "t": {"all": "全部", "allBrands": "所有品牌", "allRegions": "全部", "allCities": "全部", "open": "營業中", "closed": "休息中", "dir": "路線", "call": "致電", "stores": "間門市", "none": "找不到符合條件的門市。<br>No stores match these filters.", "pick": "Choose a region, or tap Near me, to see its stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "far": "No stores within 100 km. Check that the right country is chosen at the top.", "noGeo": "Couldn't get your location.", "locating": "Locating…", "here": "You are here", "h24": "24 小時營業", "closedToday": "今日休息"}};</script>
+<script>window.LOC8 = {"data": "data", "v": "202612232251", "lang": "zh-Hant", "t": {"all": "全部", "allBrands": "所有品牌", "allRegions": "全部", "allCities": "全部", "open": "營業中", "closed": "休息中", "dir": "路線", "call": "致電", "stores": "間門市", "none": "找不到符合條件的門市。<br>No stores match these filters.", "pick": "Choose a region, or search, to see stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "h24": "24 小時營業", "closedToday": "今日休息"}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="../app/app.js?v=202612232218"></script>
+<script src="../app/app.js?v=202612232251"></script>
 </body>
 </html>
