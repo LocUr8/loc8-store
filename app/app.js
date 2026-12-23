@@ -1,0 +1,300 @@
+/* Shared store locator. Each country page sets window.LOC8 = { data, v, lang, miles, t: {texts} }. */
+(async function () {
+  "use strict";
+  const cfg = window.LOC8, T = cfg.t;
+  const PAGE_SIZE = 20;
+  const TAGS = ["Wi-Fi", "Drive-thru", "Outdoor seating"];
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Ignore accents, Vietnamese đ and apostrophes when searching
+  const fold = (s) => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").replace(/['’`]/g, "").toLowerCase();
+  const num = (n) => n.toLocaleString("en");
+  const collator = new Intl.Collator(cfg.lang, { numeric: true });
+
+  $("#countrySelect").addEventListener("change", (e) => { location.href = e.target.value; });
+
+  // ---------- data ----------
+  const getJson = async (f) => {
+    const r = await fetch(`${cfg.data}/${f}?v=${cfg.v}`);
+    if (!r.ok) throw new Error(`${f}: ${r.status}`);
+    return r.json();
+  };
+  let idx;
+  try { idx = await getJson("index.json"); }
+  catch (e) { $("#storeList").innerHTML = `<li class="empty">${T.error}</li>`; return; }
+  const BK = idx.brands.map((b) => b.id);
+  const B = Object.fromEntries(idx.brands.map((b) => [b.id, b]));
+  const files = [...new Set(idx.regions.map((r) => r.f))];
+  const single = files.length === 1; // small countries load in one go
+  const stores = [], byId = new Map(), loading = new Map(), ready = new Set();
+
+  function loadFile(f) {
+    if (!loading.has(f)) loading.set(f, getJson(f).then((d) => {
+      d.s.forEach((a) => {
+        const s = { id: stores.length + 1, brand: BK[a[0]], lat: a[1] / 1e5, lng: a[2] / 1e5, name: a[3], address: a[4], region: a[5], city: d.c[a[6]] || "", phone: a[7] || "", hours: d.h[a[8]] || "", tags: a[9] || 0 };
+        stores.push(s); byId.set(s.id, s);
+      });
+      ready.add(f);
+    }).catch((e) => { loading.delete(f); throw e; }));
+    return loading.get(f);
+  }
+
+  // ---------- opening hours (common OpenStreetMap patterns) ----------
+  const DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  const parsed = new Map();
+  function parseHours(txt) {
+    if (parsed.has(txt)) return parsed.get(txt);
+    const D = "(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)";
+    const re = new RegExp(`^((?:${D}(?:\\s*-\\s*${D})?(?:\\s*,\\s*|\\s*(?=[\\d:oc])|$))*):?\\s*(.*)$`);
+    let week = Array.from({ length: 7 }, () => []), ok = true;
+    if (txt === "24/7") week = week.map(() => [[0, 1440]]);
+    else for (let rule of txt.split(";")) {
+      rule = rule.trim();
+      if (!rule || /^(PH|SH)\s/.test(rule)) continue; // public-holiday rules are not evaluated
+      const m = rule.match(re), days = new Set();
+      if (m[1].trim()) m[1].split(",").forEach((p) => {
+        const [a, b] = p.trim().split(/\s*-\s*/); let i = DAYS.indexOf(a); if (i < 0) return;
+        const end = b ? DAYS.indexOf(b) : i; if (end < 0) return;
+        for (;;) { days.add(i); if (i === end) break; i = (i + 1) % 7; }
+      }); else for (let i = 0; i < 7; i++) days.add(i);
+      const body = m[2].trim();
+      if (/^(off|closed)$/i.test(body)) { days.forEach((d) => (week[d] = [])); continue; }
+      const spans = body.split(",").map((x) => x.trim().match(/^(\d{1,2}):(\d\d)\s*-\s*(\d{1,2}):(\d\d)$/));
+      if (spans.some((x) => !x)) { ok = false; break; }
+      const t = spans.map((x) => { const o = x[1] * 60 + +x[2]; let c = x[3] * 60 + +x[4]; if (c <= o) c += 1440; return [o, c]; });
+      days.forEach((d) => (week[d] = t));
+    }
+    const res = ok && week.some((d) => d.length) ? week : null;
+    parsed.set(txt, res); return res;
+  }
+  // Current weekday and minute in a store's own time zone
+  const clocks = new Map(); let clockAt = 0;
+  function localNow(tz) {
+    if (Date.now() - clockAt > 20000) { clocks.clear(); clockAt = Date.now(); }
+    if (!clocks.has(tz)) {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+      clocks.set(tz, { d: DAYS.indexOf(p.weekday.slice(0, 2)), t: +p.hour * 60 + +p.minute });
+    }
+    return clocks.get(tz);
+  }
+  // true / false, or null when the hours are unknown
+  function isOpen(s) {
+    const w = s.hours && parseHours(s.hours); if (!w) return null;
+    const n = localNow(idx.regions[s.region].tz);
+    return w[n.d].some(([o, c]) => n.t >= o && n.t < c) || w[(n.d + 6) % 7].some(([, c]) => n.t < c - 1440);
+  }
+  const hm = (m) => { m %= 1440; return String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+  function hoursLabel(s) { // today's hours
+    if (!s.hours) return "";
+    const w = parseHours(s.hours); if (!w) return s.hours;
+    const d = w[localNow(idx.regions[s.region].tz).d];
+    if (!d.length) return T.closedToday;
+    return d[0][1] - d[0][0] >= 1439 ? T.h24 : d.map(([o, c]) => `${hm(o)} – ${hm(c)}`).join(", ");
+  }
+
+  // ---------- distance ----------
+  function km(a, b) {
+    const r = (d) => d * Math.PI / 180;
+    const x = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(x));
+  }
+  const kmToBox = (p, [s, w, n, e]) => km(p, { lat: Math.min(n, Math.max(s, p.lat)), lng: Math.min(e, Math.max(w, p.lng)) });
+  const distLabel = (d) => cfg.miles ? `${(d * 0.621371).toFixed(1)} mi` : d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1)} km`;
+
+  // ---------- state ----------
+  const state = { brand: "", region: -1, city: "", q: "", openNow: false, me: null, activeId: null, shown: PAGE_SIZE };
+  // Large countries start with a list of regions instead of tens of thousands of stores
+  const overview = () => !single && state.region < 0 && !state.me && !state.q.trim() && !state.openNow;
+  function filesNeeded() {
+    if (single) return files;
+    if (state.region >= 0) return [idx.regions[state.region].f];
+    if (state.me && !state.q.trim()) {
+      const near = idx.regions.map((r) => [kmToBox(state.me, r.box), r.f]).sort((a, b) => a[0] - b[0]);
+      return [...new Set(near.filter((x, i) => i === 0 || x[0] < 40).map((x) => x[1]))];
+    }
+    return state.q.trim() || state.openNow ? files : [];
+  }
+
+  // ---------- map ----------
+  const map = L.map("map");
+  const [bs, bw, bn, be] = idx.box;
+  map.setView([(bs + bn) / 2, (bw + be) / 2], 5);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  const clusters = L.markerClusterGroup({ disableClusteringAtZoom: 16, spiderfyOnMaxZoom: false, showCoverageOnHover: false, animate: false }).addTo(map);
+  const bubbles = L.layerGroup().addTo(map);
+  const markers = new Map();
+  let meMarker = null, pendingFit = null;
+
+  function pinIcon(s, active) {
+    const b = B[s.brand];
+    return L.divIcon({
+      className: "", html: `<div class="pin${active ? " active" : ""}" style="background:${b.c}"><b style="color:${b.ink}">${esc(b.n.charAt(0))}</b></div>`,
+      iconSize: active ? [36, 36] : [28, 28], iconAnchor: active ? [18, 36] : [14, 28], popupAnchor: [0, -30]
+    });
+  }
+  const fullAddress = (s) => [s.address, s.city, idx.regions[s.region].n].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
+  const directionsUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
+  const popupHtml = (s) => `<div class="pop"><h4>${esc(s.name)}</h4><p>${esc(fullAddress(s))}</p>
+    <p>${esc([hoursLabel(s), B[s.brand].k].filter(Boolean).join(" · "))}</p>
+    <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
+  function fitTo(points, pad = 0.1) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
+  function applyFit() {
+    if (!pendingFit || !$("#map").offsetWidth) return; // the map is hidden on phones until shown
+    map.invalidateSize({ animate: false });
+    map.fitBounds(pendingFit, { maxZoom: 15, animate: false });
+    pendingFit = null;
+  }
+
+  // ---------- filters ----------
+  const haystack = (s) => s._h || (s._h = fold([s.name, B[s.brand].n, s.address, s.city, idx.regions[s.region].n].join(" ")));
+  function filtered() {
+    const words = fold(state.q.trim()).split(/\s+/).filter(Boolean);
+    const list = stores.filter((s) =>
+      (!state.brand || s.brand === state.brand) && (state.region < 0 || s.region === state.region) &&
+      (!state.city || s.city === state.city) && words.every((w) => haystack(s).includes(w)) &&
+      (!state.openNow || isOpen(s) === true));
+    if (state.me) {
+      list.forEach((s) => (s._d = km(state.me, s)));
+      list.sort((a, b) => a._d - b._d);
+    } else if (list.length < 15000) {
+      list.sort((a, b) => a.region - b.region || collator.compare(a.city, b.city) || collator.compare(a.name, b.name));
+    }
+    return list;
+  }
+  const countIn = (r) => state.brand ? r.b[BK.indexOf(state.brand)] : r.c;
+  const options = (all, vals, cur) => `<option value="">${all}</option>` + vals.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? " selected" : ""}>${esc(l)}</option>`).join("");
+  function refreshDropdowns() {
+    const regs = idx.regions.map((r, i) => [i, r.n, countIn(r)]).filter((r) => r[2]).sort((a, b) => collator.compare(a[1], b[1]));
+    if (state.region >= 0 && !regs.some((r) => r[0] === state.region)) { state.region = -1; state.city = ""; }
+    $("#regionSelect").innerHTML = options(T.allRegions, regs.map((r) => [r[0], `${r[1]} (${num(r[2])})`]), state.region);
+    const cities = state.region < 0 ? [] : [...new Set(stores.filter((s) => s.region === state.region && (!state.brand || s.brand === state.brand)).map((s) => s.city))].filter(Boolean).sort(collator.compare);
+    if (state.city && cities.length && !cities.includes(state.city)) state.city = "";
+    $("#citySelect").innerHTML = options(T.allCities, cities.map((c) => [c, c]), state.city);
+    $("#citySelect").disabled = state.region < 0;
+    $("#brandSelect").value = state.brand;
+    $("#brandChips").innerHTML = `<button type="button" class="chip${state.brand ? "" : " active"}" data-brand="">${T.all} <small>${num(idx.total)}</small></button>` +
+      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}"><span class="sw" style="background:${b.c}"></span>${esc(b.n)} <small>${num(b.x)}</small></button>`).join("");
+  }
+
+  // ---------- render ----------
+  let current = [], turn = 0;
+  function card(s) {
+    const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
+    return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
+      <div class="store-top"><span class="brand-pill" style="background:${b.c};color:${b.ink}">${esc(b.n)}</span>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
+      <h3>${esc(s.name)}</h3><p class="addr">${esc(fullAddress(s))}</p>
+      <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${esc(hrs)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
+      ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>` : ""}
+      <div class="store-actions"><a class="dir" href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir}</a>${s.phone ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${T.call}</a>` : ""}</div></li>`;
+  }
+  function renderList() {
+    const far = state.me && current.length && current[0]._d > 100;
+    $("#storeList").innerHTML = (far ? `<li class="notice">${T.far}</li>` : "") +
+      (current.length ? current.slice(0, state.shown).map(card).join("") : `<li class="empty">${T.none}</li>`);
+    $("#loadMore").hidden = current.length <= state.shown;
+  }
+  function renderOverview(fit) {
+    const regs = idx.regions.map((r, i) => ({ r, i, n: countIn(r) })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+    $("#resultCount").textContent = num(regs.reduce((a, x) => a + x.n, 0));
+    $("#storeList").innerHTML = `<li class="notice">${T.pick}</li>` + regs.map((x) => `<li class="region" data-region="${x.i}" tabindex="0"><span>${esc(x.r.n)}</span><small>${num(x.n)}</small></li>`).join("");
+    $("#loadMore").hidden = true;
+    regs.forEach((x) => {
+      const d = Math.round(26 + 6 * Math.log10(x.n));
+      L.marker([x.r.lat, x.r.lng], { title: `${x.r.n}: ${num(x.n)}`, icon: L.divIcon({ className: "", html: `<div class="bubble" style="width:${d}px;height:${d}px">${x.n > 999 ? (x.n / 1000).toFixed(1) + "k" : x.n}</div>`, iconSize: [d, d] }) })
+        .on("click", () => update({ region: x.i, city: "" })).addTo(bubbles);
+    });
+    if (fit) fitTo([[bs, bw], [bn, be]], 0);
+  }
+  async function render(fit = true) {
+    const mine = ++turn, need = filesNeeded();
+    if (need.some((f) => !ready.has(f))) $("#storeList").innerHTML = `<li class="empty">${T.loading}</li>`;
+    try { await Promise.all(need.map(loadFile)); }
+    catch (e) { if (mine === turn) $("#storeList").innerHTML = `<li class="empty">${T.error}</li>`; return; }
+    if (mine !== turn) return; // a newer filter change took over
+    refreshDropdowns();
+    clusters.clearLayers(); bubbles.clearLayers(); markers.clear();
+    if (overview()) return renderOverview(fit);
+    current = filtered();
+    $("#resultCount").textContent = num(current.length);
+    renderList();
+    clusters.addLayers(current.map((s) => {
+      const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), title: s.name }).bindPopup(() => popupHtml(s)).on("click", () => select(s.id, true));
+      markers.set(s.id, m); return m;
+    }));
+    if (!fit) return;
+    if (state.me) fitTo(current.slice(0, 5).map((s) => [s.lat, s.lng]).concat([[state.me.lat, state.me.lng]]), 0.2);
+    else fitTo(current.map((s) => [s.lat, s.lng]));
+  }
+
+  function select(id, fromMap) {
+    const old = state.activeId, s = byId.get(id), m = markers.get(id);
+    state.activeId = id;
+    if (old !== id && markers.has(old)) markers.get(old).setIcon(pinIcon(byId.get(old), false));
+    if (m) m.setIcon(pinIcon(s, true));
+    if (fromMap) {
+      const at = current.indexOf(s);
+      if (at >= state.shown && at < 400) { state.shown = at + 5; renderList(); }
+    } else {
+      pendingFit = null;
+      if (matchMedia("(max-width: 860px)").matches) setView("map");
+      map.setView([s.lat, s.lng], 17, { animate: false });
+      if (m) m.openPopup();
+    }
+    document.querySelectorAll(".store").forEach((li) => li.classList.toggle("active", +li.dataset.id === id));
+    if (fromMap) { const li = $(`.store[data-id="${id}"]`); if (li) li.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  }
+  function setView(v) {
+    $(".locator").dataset.view = v;
+    document.querySelectorAll(".mobile-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+    if (v === "map") { map.invalidateSize({ animate: false }); applyFit(); }
+  }
+  function update(changes, fit) {
+    Object.assign(state, changes, { shown: PAGE_SIZE, activeId: null });
+    refreshDropdowns();
+    return render(fit);
+  }
+
+  // ---------- events ----------
+  $("#brandSelect").innerHTML = options(T.allBrands, idx.brands.map((b) => [b.id, b.n]), "");
+  $("#brandSelect").addEventListener("change", (e) => update({ brand: e.target.value }));
+  $("#regionSelect").addEventListener("change", (e) => update({ region: e.target.value === "" ? -1 : +e.target.value, city: "" }));
+  $("#citySelect").addEventListener("change", (e) => update({ city: e.target.value }));
+  let timer;
+  $("#searchInput").addEventListener("input", (e) => { clearTimeout(timer); timer = setTimeout(() => update({ q: e.target.value }), 350); });
+  $("#openNow").addEventListener("change", (e) => update({ openNow: e.target.checked }));
+  $("#brandChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) update({ brand: c.dataset.brand }); });
+  function dropMe() { if (meMarker) map.removeLayer(meMarker); meMarker = null; }
+  $("#resetBtn").addEventListener("click", () => {
+    $("#searchInput").value = ""; $("#openNow").checked = false; dropMe();
+    update({ brand: "", region: -1, city: "", q: "", openNow: false, me: null });
+  });
+  $("#loadMore").addEventListener("click", () => { state.shown += PAGE_SIZE; renderList(); });
+  function pick(e) {
+    if (e.target.closest("a")) return;
+    const r = e.target.closest(".region"); if (r) return update({ region: +r.dataset.region, city: "" });
+    const li = e.target.closest(".store"); if (li) select(+li.dataset.id);
+  }
+  $("#storeList").addEventListener("click", pick);
+  $("#storeList").addEventListener("keydown", (e) => { if (e.key === "Enter") pick(e); });
+  $("#nearMeBtn").addEventListener("click", () => {
+    const btn = $("#nearMeBtn"), label = btn.innerHTML, done = () => { btn.disabled = false; btn.innerHTML = label; };
+    if (!navigator.geolocation) return alert(T.noGeo);
+    btn.disabled = true; btn.textContent = T.locating;
+    navigator.geolocation.getCurrentPosition((p) => {
+      done(); dropMe();
+      const me = { lat: p.coords.latitude, lng: p.coords.longitude };
+      meMarker = L.marker([me.lat, me.lng], { icon: L.divIcon({ className: "", html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }) }).bindTooltip(T.here).addTo(map);
+      update({ me, region: -1, city: "" });
+    }, () => { done(); alert(T.noGeo); }, { enableHighAccuracy: true, timeout: 10000 });
+  });
+  document.querySelectorAll(".mobile-toggle button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+
+  // Links such as ?brand=kfc&region=Texas open with that filter
+  $("#dataNote").textContent = `${num(idx.total)} ${T.stores} · ${idx.date}`;
+  const q = new URLSearchParams(location.search), rq = fold(q.get("region") || "");
+  setView("list");
+  await update({ brand: B[q.get("brand")] ? q.get("brand") : "", region: rq ? idx.regions.findIndex((r) => fold(r.n) === rq) : -1 });
+  document.body.dataset.ready = "1";
+})();

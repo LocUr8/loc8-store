@@ -3,10 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LOC8.STORE</title>
-<link rel="canonical" href="https://loc8.store/VN/">
-<script>location.replace("VN/" + location.search + location.hash);</script>
-<noscript><meta http-equiv="refresh" content="0; url=VN/"></noscript>
+<title>LOC8.STORE – Store Locator United States</title>
+<meta name="description" content="Find 81,901 coffee, food, convenience and grocery stores from major brands in United States: map, opening hours and directions.">
+<link rel="canonical" href="https://loc8.store/">
+<link rel="alternate" hreflang="en-US" href="https://loc8.store/">
+<link rel="alternate" hreflang="en-CA" href="https://loc8.store/CA/">
+<link rel="alternate" hreflang="en-GB" href="https://loc8.store/UK/">
+<link rel="alternate" hreflang="en-AU" href="https://loc8.store/AU/">
+<link rel="alternate" hreflang="en-SG" href="https://loc8.store/SG/">
+<link rel="alternate" hreflang="en-MY" href="https://loc8.store/MY/">
+<link rel="alternate" hreflang="en-PH" href="https://loc8.store/PH/">
+<link rel="alternate" hreflang="zh-HK" href="https://loc8.store/HK/">
+<link rel="alternate" hreflang="zh-TW" href="https://loc8.store/TW/">
+<link rel="alternate" hreflang="ja-JP" href="https://loc8.store/JP/">
+<link rel="alternate" hreflang="th-TH" href="https://loc8.store/TH/">
+<link rel="alternate" hreflang="id-ID" href="https://loc8.store/ID/">
+<link rel="alternate" hreflang="vi-VN" href="https://loc8.store/VN/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1C9.900 1 5 5.900 5 12c0 8 11 19 11 19s11-11 11-19C27 5.900 22.100 1 16 1z' fill='%238c1d24'/%3E%3Ccircle cx='16' cy='12' r='4.500' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,400..900&display=swap">
+<link rel="stylesheet" href="app/style.css?v=202612232218">
+
 </head>
-<body><p><a href="VN/">LOC8.STORE Vietnam</a></p></body>
+<body>
+<header class="topbar">
+  <div class="brandmark"><span class="logo-dot"></span><div><h1>LOC8.STORE</h1><p>Find stores for major brands near you</p></div></div>
+  <div class="top-right"><div class="lang-note" id="dataNote"></div>
+    <select class="country" id="countrySelect" aria-label="Country"><option value="/" selected>United States</option><option value="/CA/">Canada</option><option value="/UK/">United Kingdom</option><option value="/AU/">Australia</option><option value="/SG/">Singapore</option><option value="/MY/">Malaysia</option><option value="/PH/">Philippines</option><option value="/HK/">Hong Kong</option><option value="/TW/">Taiwan</option><option value="/JP/">Japan</option><option value="/TH/">Thailand</option><option value="/ID/">Indonesia</option><option value="/VN/">Vietnam</option></select></div>
+</header>
+<section class="hero">
+  <h2>Stores in the United States</h2>
+  <div class="filters">
+    <label class="field"><span>Brand</span><select id="brandSelect"></select></label>
+    <label class="field"><span>State</span><select id="regionSelect"></select></label>
+    <label class="field"><span>City</span><select id="citySelect" disabled></select></label>
+    <label class="field grow"><span>Search</span><input id="searchInput" type="search" placeholder="Store name, street, city…" autocomplete="off"></label>
+    <div class="filter-actions">
+      <button id="nearMeBtn" class="btn primary" type="button">📍 Near me</button>
+      <button id="resetBtn" class="btn ghost" type="button">Reset</button>
+    </div>
+  </div>
+  <div class="chips" id="brandChips" aria-label="Quick brand filter"></div>
+</section>
+<main class="locator" data-view="list">
+  <aside class="results">
+    <div class="results-head"><strong id="resultCount">…</strong> <span>stores</span>
+      <label class="openToggle"><input type="checkbox" id="openNow"> Open now</label></div>
+    <ul class="store-list" id="storeList"></ul>
+    <button id="loadMore" class="btn ghost load-more" type="button" hidden>Load more</button>
+  </aside>
+  <div class="map-wrap"><div id="map" role="region" aria-label="Map of stores"></div></div>
+</main>
+<nav class="mobile-toggle" aria-label="View switch">
+  <button type="button" data-view="list" class="active">☰ List</button>
+  <button type="button" data-view="map">🗺 Map</button>
+</nav>
+<footer class="foot">
+  <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL. Place names: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Regions: Natural Earth.</p>
+  <p>Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
+</footer>
+<script>window.LOC8 = {"data": "US/data", "v": "202612232218", "lang": "en", "miles": true, "t": {"all": "All", "allBrands": "All brands", "allRegions": "All", "allCities": "All", "open": "Open", "closed": "Closed", "dir": "Directions", "call": "Call", "stores": "stores", "none": "No stores match these filters.", "pick": "Choose a region, or tap Near me, to see its stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "far": "No stores within 100 km. Check that the right country is chosen at the top.", "noGeo": "Couldn't get your location.", "locating": "Locating…", "here": "You are here", "h24": "Open 24 hours", "closedToday": "Closed today"}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="app/app.js?v=202612232218"></script>
+</body>
 </html>
