@@ -186,3 +186,31 @@ h1, h2, h3, h4, .results-head strong, .region span {
   .mobile-toggle button { white-space: nowrap; border: 0; background: transparent; color: #fff; padding: 10px 18px; border-radius: 999px; cursor: pointer; }
   .mobile-toggle button.active { background: var(--accent); }
 }
+
+/* ---------- Flag theme: --accent and --accent-ink are the flag's two main colours ---------- */
+html:has(.flag-theme) { scroll-padding-top: calc(var(--head-h) + 10px); }
+.flag-theme { --accent-soft: color-mix(in srgb, var(--accent) 9%, #fff); }
+.flag-theme .topbar {
+  position: sticky; top: 0; z-index: 1100; /* above the map's own controls */
+  background: rgba(255,255,255,.45); color: var(--ink);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 1px 8px rgba(0,0,0,.18);
+}
+.flag-theme .topbar::before { /* the whole flag, half transparent, its field running edge to edge */
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
+  background: var(--accent) var(--flag) center / contain no-repeat;
+}
+.flag-theme .brandmark p, .flag-theme .lang-note { opacity: 1; font-weight: 500; }
+.flag-theme .logo-dot { background: radial-gradient(circle, var(--accent-ink) 0 32%, var(--accent) 34%); box-shadow: 0 0 0 2px #fff; }
+.flag-theme .country { background: #fff; color: var(--ink); border-color: transparent; }
+.flag-theme .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.flag-theme .chip.active small { color: inherit; }
+.flag-theme .store-actions a.dir { color: var(--accent-ink); }
+.flag-theme .bubble { background: var(--accent); color: var(--accent-ink); }
+.flag-theme .mobile-toggle button.active { color: var(--accent-ink); }
+.flag-theme .chip.active .sw { box-shadow: 0 0 0 2px #fff; }
+@media (max-width: 860px) { /* keep the emblem clear of the wording */
+  .flag-theme .brandmark p { max-width: 122px; font-size: 11px; line-height: 1.2; }
+  .flag-theme .country { width: 118px; font-size: 14px; padding: 0 4px; }
+}
+@media (max-width: 480px) { .flag-theme .topbar::before { background-position: calc(50% + 26px) center; } }
