@@ -92,13 +92,26 @@
     return d[0][1] - d[0][0] >= 1439 ? T.h24 : d.map(([o, c]) => `${hm(o)} – ${hm(c)}`).join(", ");
   }
 
+  // ---------- distance ----------
+  function km(a, b) {
+    const r = (d) => d * Math.PI / 180;
+    const x = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(x));
+  }
+  const kmToBox = (p, [s, w, n, e]) => km(p, { lat: Math.min(n, Math.max(s, p.lat)), lng: Math.min(e, Math.max(w, p.lng)) });
+  const distLabel = (d) => cfg.miles ? `${(d * 0.621371).toFixed(1)} mi` : d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1)} km`;
+
   // ---------- state ----------
-  const state = { brand: "", region: -1, city: "", q: "", openNow: false, activeId: null, shown: PAGE_SIZE };
+  const state = { brand: "", region: -1, city: "", q: "", openNow: false, me: null, activeId: null, shown: PAGE_SIZE };
   // Large countries start with a list of regions instead of tens of thousands of stores
-  const overview = () => !single && state.region < 0 && !state.q.trim() && !state.openNow;
+  const overview = () => !single && state.region < 0 && !state.me && !state.q.trim() && !state.openNow;
   function filesNeeded() {
     if (single) return files;
     if (state.region >= 0) return [idx.regions[state.region].f];
+    if (state.me && !state.q.trim()) { // the visitor's region, plus any others close by
+      const near = idx.regions.filter(countIn).map((r) => [kmToBox(state.me, r.box), r.f]).sort((a, b) => a[0] - b[0]);
+      return [...new Set(near.filter((x, i) => i === 0 || x[0] < 40).map((x) => x[1]))];
+    }
     return state.q.trim() || state.openNow ? files : [];
   }
 
@@ -112,7 +125,7 @@
   const clusters = L.markerClusterGroup({ disableClusteringAtZoom: 16, spiderfyOnMaxZoom: false, showCoverageOnHover: false, animate: false }).addTo(map);
   const bubbles = L.layerGroup().addTo(map);
   const markers = new Map();
-  let pendingFit = null;
+  let pendingFit = null, meMarker = null;
 
   function pinIcon(s, active) {
     const b = B[s.brand];
@@ -142,7 +155,12 @@
       (!state.brand || s.brand === state.brand) && (state.region < 0 || s.region === state.region) &&
       (!state.city || s.city === state.city) && words.every((w) => haystack(s).includes(w)) &&
       (!state.openNow || isOpen(s) === true));
-    if (list.length < 15000) {
+    if (state.me) {
+      list.forEach((s) => (s._d = km(state.me, s)));
+      list.sort((a, b) => a._d - b._d);
+      // Without search words or a region: stores within 50 km, or the 20 nearest when there are none
+      if (!words.length && state.region < 0) return list.slice(0, list.filter((s) => s._d <= 50).length || 20);
+    } else if (list.length < 15000) {
       list.sort((a, b) => a.region - b.region || collator.compare(a.city, b.city) || collator.compare(a.name, b.name));
     }
     return list;
@@ -167,14 +185,16 @@
   function card(s) {
     const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
-      <div class="store-top"><span class="brand-pill" translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</span></div>
+      <div class="store-top"><span class="brand-pill" translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</span>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
       <h3 translate="no">${esc(s.name)}</h3><p class="addr">${esc(fullAddress(s))}</p>
       <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${esc(hrs)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
       ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>` : ""}
       <div class="store-actions"><a class="dir" href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir}</a>${s.phone ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${T.call}</a>` : ""}</div></li>`;
   }
+  const isFar = () => state.me && current.length && current[0]._d > 100;
   function renderList() {
-    $("#storeList").innerHTML = current.length ? current.slice(0, state.shown).map(card).join("") : `<li class="empty">${T.none}</li>`;
+    $("#storeList").innerHTML = (isFar() ? `<li class="notice">${T.far}</li>` : "") +
+      (current.length ? current.slice(0, state.shown).map(card).join("") : `<li class="empty">${T.none}</li>`);
     $("#loadMore").hidden = current.length <= state.shown;
   }
   function renderOverview(fit) {
@@ -206,7 +226,8 @@
       markers.set(s.id, m); return m;
     }));
     if (!fit) return;
-    fitTo(current.map((s) => [s.lat, s.lng]));
+    if (state.me && state.region < 0 && current.length && !isFar()) fitTo(current.slice(0, 5).map((s) => [s.lat, s.lng]).concat([[state.me.lat, state.me.lng]]), 0.2);
+    else fitTo(current.map((s) => [s.lat, s.lng]));
   }
 
   function select(id, fromMap) {
@@ -243,17 +264,48 @@
   $("#regionSelect").addEventListener("change", (e) => update({ region: e.target.value === "" ? -1 : +e.target.value, city: "" }));
   $("#citySelect").addEventListener("change", (e) => update({ city: e.target.value }));
   // Search runs on the button or Enter; clearing the box shows everything again
-  function search() {
+  function showResults() {
     if (matchMedia("(max-width: 860px)").matches) { $("#searchInput").blur(); setView("list"); $(".locator").scrollIntoView({ behavior: "smooth" }); }
+  }
+  function search() {
+    showResults();
     return update({ q: $("#searchInput").value });
   }
   $("#searchBtn").addEventListener("click", search);
   $("#searchInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) search(); });
   $("#searchInput").addEventListener("input", (e) => { if (!e.target.value && state.q) update({ q: "" }); });
+  // Near me: the browser asks for the location only when this button is pressed. The location is not stored or sent anywhere.
+  const nearBtn = $("#nearBtn"), nearLabel = nearBtn.innerHTML;
+  let asking = 0;
+  const nearNote = (txt) => { $("#nearNote").innerHTML = txt; $("#nearNote").hidden = !txt; };
+  function setMe(me) {
+    asking++; nearNote("");
+    if (meMarker) map.removeLayer(meMarker);
+    meMarker = me && L.marker([me.lat, me.lng], { zIndexOffset: 5000, icon: L.divIcon({ className: "", html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }) }).bindTooltip(T.here).addTo(map);
+    state.me = me;
+    nearBtn.disabled = false; nearBtn.innerHTML = me ? nearLabel.replace("📍", "✕") : nearLabel;
+    nearBtn.setAttribute("aria-pressed", String(!!me));
+  }
+  nearBtn.addEventListener("click", () => {
+    if (state.me) { setMe(null); return update({}); } // second press turns it off
+    nearNote("");
+    if (!navigator.geolocation) return nearNote(T.noGeo);
+    const mine = ++asking;
+    nearBtn.disabled = true; nearBtn.textContent = T.locating;
+    navigator.geolocation.getCurrentPosition((p) => {
+      if (mine !== asking) return; // reset was pressed meanwhile
+      setMe({ lat: p.coords.latitude, lng: p.coords.longitude });
+      showResults();
+      update({ q: $("#searchInput").value, region: -1, city: "" });
+    }, (e) => {
+      if (mine !== asking) return;
+      setMe(null); nearNote(e.code === 1 ? T.denied : T.noGeo);
+    }, { timeout: 15000, maximumAge: 300000 });
+  });
   $("#openNow").addEventListener("change", (e) => update({ openNow: e.target.checked }));
   $("#brandChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) update({ brand: c.dataset.brand }); });
   $("#resetBtn").addEventListener("click", () => {
-    $("#searchInput").value = ""; $("#openNow").checked = false;
+    $("#searchInput").value = ""; $("#openNow").checked = false; setMe(null);
     update({ brand: "", region: -1, city: "", q: "", openNow: false });
   });
   $("#loadMore").addEventListener("click", () => { state.shown += PAGE_SIZE; renderList(); });
