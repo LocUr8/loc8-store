@@ -31,7 +31,7 @@
   function loadFile(f) {
     if (!loading.has(f)) loading.set(f, getJson(f).then((d) => {
       d.s.forEach((a) => {
-        const s = { id: stores.length + 1, brand: BK[a[0]], lat: a[1] / 1e5, lng: a[2] / 1e5, name: a[3], address: a[4], region: a[5], city: d.c[a[6]] || "", phone: a[7] || "", hours: d.h[a[8]] || "", tags: a[9] || 0 };
+        const s = { id: stores.length + 1, brand: BK[a[0]], lat: a[1] / 1e5, lng: a[2] / 1e5, name: a[3], address: a[4], region: a[5], city: d.c[a[6]] || "", phone: a[7] || "", hours: d.h[a[8]] || "", tags: a[9] || 0, pc: a[10] || "" };
         stores.push(s); byId.set(s.id, s);
       });
       ready.add(f);
@@ -134,7 +134,8 @@
       iconSize: active ? [36, 36] : [28, 28], iconAnchor: active ? [18, 36] : [14, 28], popupAnchor: [0, -30]
     });
   }
-  const fullAddress = (s) => [s.address, s.city, idx.regions[s.region].n].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
+  // pc is the postcode, or "=" when the address is already complete
+  const fullAddress = (s) => s.pc === "=" ? s.address : [s.address, s.city === idx.regions[s.region].n ? "" : s.city, `${idx.regions[s.region].n} ${s.pc}`.trim()].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
   const directionsUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
   const popupHtml = (s) => `<div class="pop"><h4 translate="no">${esc(s.name)}</h4><p>${esc(fullAddress(s))}</p>
     <p>${esc([hoursLabel(s), B[s.brand].k].filter(Boolean).join(" · "))}</p>
@@ -148,7 +149,7 @@
   }
 
   // ---------- filters ----------
-  const haystack = (s) => s._h || (s._h = fold([s.name, B[s.brand].n, s.address, s.city, idx.regions[s.region].n].join(" ")));
+  const haystack = (s) => s._h || (s._h = fold([s.name, B[s.brand].n, s.address, s.city, idx.regions[s.region].n, s.pc].join(" ")));
   function filtered() {
     const words = fold(state.q.trim()).split(/\s+/).filter(Boolean);
     const list = stores.filter((s) =>
