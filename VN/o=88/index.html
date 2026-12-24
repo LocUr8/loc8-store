@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOC8.STORE – Store Locator Vietnam</title>
+<meta name="description" content="Find 2,263 coffee, food, convenience and grocery stores from major brands in Vietnam: map, opening hours and directions.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://loc8.store/VN/">
+<link rel="alternate" hreflang="en-US" href="https://loc8.store/">
+<link rel="alternate" hreflang="en-CA" href="https://loc8.store/CA/">
+<link rel="alternate" hreflang="en-GB" href="https://loc8.store/UK/">
+<link rel="alternate" hreflang="en-AU" href="https://loc8.store/AU/">
+<link rel="alternate" hreflang="en-SG" href="https://loc8.store/SG/">
+<link rel="alternate" hreflang="en-MY" href="https://loc8.store/MY/">
+<link rel="alternate" hreflang="en-PH" href="https://loc8.store/PH/">
+<link rel="alternate" hreflang="zh-HK" href="https://loc8.store/HK/">
+<link rel="alternate" hreflang="zh-TW" href="https://loc8.store/TW/">
+<link rel="alternate" hreflang="ja-JP" href="https://loc8.store/JP/">
+<link rel="alternate" hreflang="th-TH" href="https://loc8.store/TH/">
+<link rel="alternate" hreflang="id-ID" href="https://loc8.store/ID/">
+<link rel="alternate" hreflang="vi-VN" href="https://loc8.store/VN/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1C9.900 1 5 5.900 5 12c0 8 11 19 11 19s11-11 11-19C27 5.900 22.100 1 16 1z' fill='%23DA251D'/%3E%3Ccircle cx='16' cy='12' r='4.500' fill='%23FFFF00'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,400..900&display=swap">
+<link rel="stylesheet" href="/app/style.css?v=202612241955">
+<style>:root { --accent: #DA251D; --accent-ink: #FFFF00; --accent2: #DA251D; --accent2-ink: #FFFF00; --flag: url("/VN/flag.svg") center / contain no-repeat, linear-gradient(#DA251D, #DA251D); --flag-opacity: .88; --backing: .92; }</style>
+</head>
+<body class="flag-theme busy-flag">
+<header class="topbar">
+  <div class="brandmark"><span class="logo-dot"></span><div><h1 translate="no">LOC8.STORE</h1><p>Find stores for major brands near you</p></div></div>
+  <div class="top-right"><div class="lang-note" id="dataNote"></div>
+    <select class="country" id="countrySelect" aria-label="Country"><option value="/">United States</option><option value="/CA/">Canada</option><option value="/UK/">United Kingdom</option><option value="/AU/">Australia</option><option value="/SG/">Singapore</option><option value="/MY/">Malaysia</option><option value="/PH/">Philippines</option><option value="/HK/">Hong Kong</option><option value="/TW/">Taiwan</option><option value="/JP/">Japan</option><option value="/TH/">Thailand</option><option value="/ID/">Indonesia</option><option value="/VN/" selected>Vietnam</option></select></div>
+</header>
+<section class="hero">
+  <h2>Hệ thống cửa hàng <span>/ Vietnam</span></h2>
+  <div class="filters">
+    <label class="field"><span>Thương hiệu / Brand</span><select id="brandSelect" translate="no"></select></label>
+    <label class="field"><span>Tỉnh, Thành phố / Province</span><select id="regionSelect"></select></label>
+    <label class="field"><span>Phường, Xã / Ward</span><select id="citySelect" disabled></select></label>
+    <label class="field grow"><span>Tìm kiếm / Search</span><input id="searchInput" type="search" placeholder="Tên cửa hàng, đường…" autocomplete="off"></label>
+    <div class="filter-actions">
+      <div class="split">
+        <button id="searchBtn" class="btn primary" type="button">🔍 Tìm kiếm / Search</button>
+        <button id="nearBtn" class="btn" type="button" aria-pressed="false" title="Sorts stores by distance. Your browser will ask to share your location; this site does not save it.">📍 Gần tôi / Near me</button>
+      </div>
+      <button id="resetBtn" class="btn ghost" type="button">Đặt lại / Reset</button>
+      <p id="nearNote" class="near-note" role="status" hidden></p>
+    </div>
+  </div>
+  <div class="chips" id="brandChips" aria-label="Quick brand filter"></div>
+</section>
+<main class="locator" data-view="list">
+  <aside class="results">
+    <div class="results-head"><strong id="resultCount">…</strong> <span>cửa hàng / stores</span>
+      <label class="openToggle"><input type="checkbox" id="openNow"> Đang mở / Open now</label></div>
+    <ul class="store-list" id="storeList"></ul>
+    <button id="loadMore" class="btn ghost load-more" type="button" hidden>Xem thêm / Load more</button>
+  </aside>
+  <div class="map-wrap"><div id="map" role="region" aria-label="Map of stores"></div></div>
+</main>
+<nav class="mobile-toggle" aria-label="View switch">
+  <button type="button" data-view="list" class="active">☰ Danh sách</button>
+  <button type="button" data-view="map">🗺 Bản đồ</button>
+</nav>
+<footer class="foot">
+  <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL. Place names: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Regions: Natural Earth.</p>
+  <p>Trang độc lập, không liên kết với các thương hiệu. Vui lòng kiểm tra với cửa hàng trước khi đến. / Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
+</footer>
+<script>window.LOC8 = {"data": "/VN/data", "v": "202612241955", "lang": "vi", "miles": 0, "t": {"all": "Tất cả", "allBrands": "Tất cả thương hiệu", "allRegions": "Tất cả", "allCities": "Tất cả", "open": "Đang mở", "closed": "Đã đóng", "dir": "Chỉ đường", "call": "Gọi", "stores": "cửa hàng", "none": "Không tìm thấy cửa hàng phù hợp.<br>No stores match these filters.", "pick": "Choose a region, or search, to see stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "h24": "Mở cửa 24h", "closedToday": "Hôm nay đóng cửa", "locating": "Đang định vị…", "denied": "Vị trí đang bị chặn. Hãy cho phép vị trí cho trang này trong trình duyệt, hoặc nhập tên thành phố rồi bấm Tìm kiếm.<br>Location is blocked. Allow location for this site in your browser, or type a city and press Search.", "noGeo": "Không xác định được vị trí. Hãy nhập tên thành phố rồi bấm Tìm kiếm.<br>Your location could not be found. Type a city and press Search instead.", "far": "Cửa hàng gần nhất cách bạn hơn 100 km. Kiểm tra quốc gia đã chọn ở đầu trang.<br>The nearest store is over 100 km (62 miles) away. Check the country selected at the top.", "here": "Vị trí của bạn"}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="/app/app.js?v=202612241955"></script>
+</body>
+</html>
