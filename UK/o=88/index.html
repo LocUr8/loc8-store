@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOC8.STORE – Store Locator United Kingdom</title>
+<meta name="description" content="Find 21,767 coffee, food, convenience and grocery stores from major brands in United Kingdom: map, opening hours and directions.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://loc8.store/UK/">
+<link rel="alternate" hreflang="en-US" href="https://loc8.store/">
+<link rel="alternate" hreflang="en-CA" href="https://loc8.store/CA/">
+<link rel="alternate" hreflang="en-GB" href="https://loc8.store/UK/">
+<link rel="alternate" hreflang="en-AU" href="https://loc8.store/AU/">
+<link rel="alternate" hreflang="en-SG" href="https://loc8.store/SG/">
+<link rel="alternate" hreflang="en-MY" href="https://loc8.store/MY/">
+<link rel="alternate" hreflang="en-PH" href="https://loc8.store/PH/">
+<link rel="alternate" hreflang="zh-HK" href="https://loc8.store/HK/">
+<link rel="alternate" hreflang="zh-TW" href="https://loc8.store/TW/">
+<link rel="alternate" hreflang="ja-JP" href="https://loc8.store/JP/">
+<link rel="alternate" hreflang="th-TH" href="https://loc8.store/TH/">
+<link rel="alternate" hreflang="id-ID" href="https://loc8.store/ID/">
+<link rel="alternate" hreflang="vi-VN" href="https://loc8.store/VN/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1C9.900 1 5 5.900 5 12c0 8 11 19 11 19s11-11 11-19C27 5.900 22.100 1 16 1z' fill='%23012169'/%3E%3Ccircle cx='16' cy='12' r='4.500' fill='%23FFFFFF'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,400..900&display=swap">
+<link rel="stylesheet" href="/app/style.css?v=202612241905">
+<style>:root { --accent: #012169; --accent-ink: #FFFFFF; --accent2: #C8102E; --accent2-ink: #FFFFFF; --flag: url("/UK/flag.svg") center / contain no-repeat, linear-gradient(#012169 0.000% 33.333%, #FFFFFF 33.333% 40.000%, #C8102E 40.000% 60.000%, #FFFFFF 60.000% 66.667%, #012169 66.667% 100.000%); --flag-opacity: .88; --backing: .92; }</style>
+</head>
+<body class="flag-theme busy-flag">
+<header class="topbar">
+  <div class="brandmark"><span class="logo-dot"></span><div><h1 translate="no">LOC8.STORE</h1><p>Find stores for major brands near you</p></div></div>
+  <div class="top-right"><div class="lang-note" id="dataNote"></div>
+    <select class="country" id="countrySelect" aria-label="Country"><option value="/">United States</option><option value="/CA/">Canada</option><option value="/UK/" selected>United Kingdom</option><option value="/AU/">Australia</option><option value="/SG/">Singapore</option><option value="/MY/">Malaysia</option><option value="/PH/">Philippines</option><option value="/HK/">Hong Kong</option><option value="/TW/">Taiwan</option><option value="/JP/">Japan</option><option value="/TH/">Thailand</option><option value="/ID/">Indonesia</option><option value="/VN/">Vietnam</option></select></div>
+</header>
+<section class="hero">
+  <h2>Stores in the United Kingdom</h2>
+  <div class="filters">
+    <label class="field"><span>Brand</span><select id="brandSelect" translate="no"></select></label>
+    <label class="field"><span>Region</span><select id="regionSelect"></select></label>
+    <label class="field"><span>Town / City</span><select id="citySelect" disabled></select></label>
+    <label class="field grow"><span>Search</span><input id="searchInput" type="search" placeholder="Store name, street, city…" autocomplete="off"></label>
+    <div class="filter-actions">
+      <div class="split">
+        <button id="searchBtn" class="btn primary" type="button">🔍 Search</button>
+        <button id="nearBtn" class="btn" type="button" aria-pressed="false" title="Sorts stores by distance. Your browser will ask to share your location; this site does not save it.">📍 Near me</button>
+      </div>
+      <button id="resetBtn" class="btn ghost" type="button">Reset</button>
+      <p id="nearNote" class="near-note" role="status" hidden></p>
+    </div>
+  </div>
+  <div class="chips" id="brandChips" aria-label="Quick brand filter"></div>
+</section>
+<main class="locator" data-view="list">
+  <aside class="results">
+    <div class="results-head"><strong id="resultCount">…</strong> <span>stores</span>
+      <label class="openToggle"><input type="checkbox" id="openNow"> Open now</label></div>
+    <ul class="store-list" id="storeList"></ul>
+    <button id="loadMore" class="btn ghost load-more" type="button" hidden>Load more</button>
+  </aside>
+  <div class="map-wrap"><div id="map" role="region" aria-label="Map of stores"></div></div>
+</main>
+<nav class="mobile-toggle" aria-label="View switch">
+  <button type="button" data-view="list" class="active">☰ List</button>
+  <button type="button" data-view="map">🗺 Map</button>
+</nav>
+<footer class="foot">
+  <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL. Place names: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Regions: Natural Earth.</p>
+  <p>Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
+</footer>
+<script>window.LOC8 = {"data": "/UK/data", "v": "202612241905", "lang": "en", "miles": 1, "t": {"all": "All", "allBrands": "All brands", "allRegions": "All", "allCities": "All", "open": "Open", "closed": "Closed", "dir": "Directions", "call": "Call", "stores": "stores", "none": "No stores match these filters.", "pick": "Choose a region, or search, to see stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "h24": "Open 24 hours", "closedToday": "Closed today", "locating": "Locating…", "denied": "Location is blocked. Allow location for this site in your browser, or type a city and press Search.", "noGeo": "Your location could not be found. Type a city and press Search instead.", "far": "The nearest store is over 100 km (62 miles) away. Check the country selected at the top.", "here": "You are here"}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="/app/app.js?v=202612241905"></script>
+</body>
+</html>
