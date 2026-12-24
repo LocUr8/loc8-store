@@ -19,26 +19,26 @@
 <link rel="alternate" hreflang="th-TH" href="https://loc8.store/TH/">
 <link rel="alternate" hreflang="id-ID" href="https://loc8.store/ID/">
 <link rel="alternate" hreflang="vi-VN" href="https://loc8.store/VN/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1C9.900 1 5 5.900 5 12c0 8 11 19 11 19s11-11 11-19C27 5.900 22.100 1 16 1z' fill='%238c1d24'/%3E%3Ccircle cx='16' cy='12' r='4.500' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1C9.900 1 5 5.900 5 12c0 8 11 19 11 19s11-11 11-19C27 5.900 22.100 1 16 1z' fill='%23FF0000'/%3E%3Ccircle cx='16' cy='12' r='4.500' fill='%23FFFFFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,400..900&display=swap">
-<link rel="stylesheet" href="../app/style.css?v=202612232251">
-
+<link rel="stylesheet" href="../app/style.css?v=202612241122">
+<style>:root { --accent: #FF0000; --accent-ink: #FFFFFF; --accent2: #FF0000; --accent2-ink: #FFFFFF; --flag: linear-gradient(#FF0000 0.000% 50.000%, #FFFFFF 50.000% 100.000%); }</style>
 </head>
-<body>
+<body class="flag-theme">
 <header class="topbar">
-  <div class="brandmark"><span class="logo-dot"></span><div><h1>LOC8.STORE</h1><p>Find stores for major brands near you</p></div></div>
+  <div class="brandmark"><span class="logo-dot"></span><div><h1 translate="no">LOC8.STORE</h1><p>Find stores for major brands near you</p></div></div>
   <div class="top-right"><div class="lang-note" id="dataNote"></div>
     <select class="country" id="countrySelect" aria-label="Country"><option value="/">United States</option><option value="/CA/">Canada</option><option value="/UK/">United Kingdom</option><option value="/AU/">Australia</option><option value="/SG/">Singapore</option><option value="/MY/">Malaysia</option><option value="/PH/">Philippines</option><option value="/HK/">Hong Kong</option><option value="/TW/">Taiwan</option><option value="/JP/">Japan</option><option value="/TH/">Thailand</option><option value="/ID/" selected>Indonesia</option><option value="/VN/">Vietnam</option></select></div>
 </header>
 <section class="hero">
   <h2>Pencari toko <span>/ Indonesia</span></h2>
   <div class="filters">
-    <label class="field"><span>Merek / Brand</span><select id="brandSelect"></select></label>
+    <label class="field"><span>Merek / Brand</span><select id="brandSelect" translate="no"></select></label>
     <label class="field"><span>Provinsi / Province</span><select id="regionSelect"></select></label>
     <label class="field"><span>Kota / City</span><select id="citySelect" disabled></select></label>
     <label class="field grow"><span>Cari / Search</span><input id="searchInput" type="search" placeholder="Nama toko, jalan…" autocomplete="off"></label>
@@ -66,9 +66,9 @@
   <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL. Place names: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Regions: Natural Earth.</p>
   <p>Situs independen, tidak berafiliasi dengan merek yang ditampilkan. Harap cek ke toko sebelum berkunjung. / Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
 </footer>
-<script>window.LOC8 = {"data": "data", "v": "202612232251", "lang": "id", "t": {"all": "Semua", "allBrands": "Semua merek", "allRegions": "Semua", "allCities": "Semua", "open": "Buka", "closed": "Tutup", "dir": "Petunjuk arah", "call": "Telepon", "stores": "toko", "none": "Tidak ada toko yang cocok.<br>No stores match these filters.", "pick": "Choose a region, or search, to see stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "h24": "Buka 24 jam", "closedToday": "Hari ini tutup"}};</script>
+<script>window.LOC8 = {"data": "data", "v": "202612241122", "lang": "id", "t": {"all": "Semua", "allBrands": "Semua merek", "allRegions": "Semua", "allCities": "Semua", "open": "Buka", "closed": "Tutup", "dir": "Petunjuk arah", "call": "Telepon", "stores": "toko", "none": "Tidak ada toko yang cocok.<br>No stores match these filters.", "pick": "Choose a region, or search, to see stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "h24": "Buka 24 jam", "closedToday": "Hari ini tutup"}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="../app/app.js?v=202612232251"></script>
+<script src="../app/app.js?v=202612241122"></script>
 </body>
 </html>

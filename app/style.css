@@ -187,7 +187,7 @@ h1, h2, h3, h4, .results-head strong, .region span {
   .mobile-toggle button.active { background: var(--accent); }
 }
 
-/* ---------- Flag theme: --accent and --accent-ink are the flag's two main colours ---------- */
+/* ---------- Flag theme: --accent and --accent2 are the flag's two main colours, -ink the text on them ---------- */
 html:has(.flag-theme) { scroll-padding-top: calc(var(--head-h) + 10px); }
 .flag-theme { --accent-soft: color-mix(in srgb, var(--accent) 9%, #fff); }
 .flag-theme .topbar {
@@ -196,21 +196,23 @@ html:has(.flag-theme) { scroll-padding-top: calc(var(--head-h) + 10px); }
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: 0 1px 8px rgba(0,0,0,.18);
 }
-.flag-theme .topbar::before { /* the whole flag, half transparent, its field running edge to edge */
+.flag-theme .topbar::before { /* the whole flag, half transparent, its design running on to both edges */
   content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
-  background: var(--accent) var(--flag) center / contain no-repeat;
+  background: var(--flag);
 }
 .flag-theme .brandmark p, .flag-theme .lang-note { opacity: 1; font-weight: 500; }
-.flag-theme .logo-dot { background: radial-gradient(circle, var(--accent-ink) 0 32%, var(--accent) 34%); box-shadow: 0 0 0 2px #fff; }
-.flag-theme .country { background: #fff; color: var(--ink); border-color: transparent; }
-.flag-theme .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.flag-theme .logo-dot { background: radial-gradient(circle, var(--logo-dot, var(--accent2-ink)) 0 32%, var(--accent) 34%); box-shadow: 0 0 0 2px #fff; }
+.flag-theme .country { background: #fff; color: var(--ink); border-color: rgba(0,0,0,.15); }
+.flag-theme .chip.active { background: var(--accent2); color: var(--accent2-ink); border-color: var(--accent2); }
 .flag-theme .chip.active small { color: inherit; }
-.flag-theme .store-actions a.dir { color: var(--accent-ink); }
+.flag-theme .store-actions a.dir { background: var(--accent2); color: var(--accent2-ink); border-color: var(--accent2); }
 .flag-theme .bubble { background: var(--accent); color: var(--accent-ink); }
-.flag-theme .mobile-toggle button.active { color: var(--accent-ink); }
+.flag-theme .mobile-toggle button.active { background: var(--accent2); color: var(--accent2-ink); }
 .flag-theme .chip.active .sw { box-shadow: 0 0 0 2px #fff; }
 @media (max-width: 860px) { /* keep the emblem clear of the wording */
   .flag-theme .brandmark p { max-width: 122px; font-size: 11px; line-height: 1.2; }
-  .flag-theme .country { width: 118px; font-size: 14px; padding: 0 4px; }
+  .flag-theme .country { width: 118px; font-size: 13px; padding: 0 2px; }
 }
-@media (max-width: 480px) { .flag-theme .topbar::before { background-position: calc(50% + 26px) center; } }
+@media (max-width: 480px) { .flag-theme .topbar::before { background-position: calc(50% + var(--flag-x, 26px)) center, 0 0; } }
+.busy-flag .brandmark > div, .busy-flag .lang-note { background: rgba(255,255,255,.75); border-radius: 8px; padding: 3px 9px; }
+@media (max-width: 860px) { .busy-flag .brandmark { gap: 6px; } .busy-flag .brandmark > div { padding: 2px 5px; } }

@@ -123,7 +123,7 @@
   }
   const fullAddress = (s) => [s.address, s.city, idx.regions[s.region].n].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
   const directionsUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
-  const popupHtml = (s) => `<div class="pop"><h4>${esc(s.name)}</h4><p>${esc(fullAddress(s))}</p>
+  const popupHtml = (s) => `<div class="pop"><h4 translate="no">${esc(s.name)}</h4><p>${esc(fullAddress(s))}</p>
     <p>${esc([hoursLabel(s), B[s.brand].k].filter(Boolean).join(" · "))}</p>
     <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
   function fitTo(points, pad = 0.1) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
@@ -159,7 +159,7 @@
     $("#citySelect").disabled = state.region < 0;
     $("#brandSelect").value = state.brand;
     $("#brandChips").innerHTML = `<button type="button" class="chip${state.brand ? "" : " active"}" data-brand="">${T.all} <small>${num(idx.total)}</small></button>` +
-      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}"><span class="sw" style="background:${b.c}"></span>${esc(b.n)} <small>${num(b.x)}</small></button>`).join("");
+      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}"><span class="sw" style="background:${b.c}"></span><span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
   }
 
   // ---------- render ----------
@@ -167,8 +167,8 @@
   function card(s) {
     const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
-      <div class="store-top"><span class="brand-pill" style="background:${b.c};color:${b.ink}">${esc(b.n)}</span></div>
-      <h3>${esc(s.name)}</h3><p class="addr">${esc(fullAddress(s))}</p>
+      <div class="store-top"><span class="brand-pill" translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</span></div>
+      <h3 translate="no">${esc(s.name)}</h3><p class="addr">${esc(fullAddress(s))}</p>
       <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${esc(hrs)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
       ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>` : ""}
       <div class="store-actions"><a class="dir" href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir}</a>${s.phone ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${T.call}</a>` : ""}</div></li>`;
