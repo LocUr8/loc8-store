@@ -14,7 +14,7 @@
       const doc = new DOMParser().parseFromString(t, "text/html"), row = {};
       doc.querySelectorAll(".facts > div").forEach((x) => { row[x.querySelector("dt").firstChild.textContent.trim()] = x.querySelector("dd"); });
       const line = (dd, before, cls) => { if (!dd) return; const p = document.createElement("p"); if (cls) p.className = cls; p.append(before || "", ...document.importNode(dd, true).childNodes); d.append(p); };
-      line(row["Địa chỉ"]); line(row["Nay thuộc"], "Nay / now: "); line(row["Giờ mở cửa"]); line(row["Thêm"], "", "more");
+      line(row["Địa chỉ"]); line(row["Nay thuộc"], "Nay / Now: "); line(row["Giờ mở cửa"], "Giờ mở cửa / Opening hours: "); line(row["Thêm"], "", "more");
       const go = doc.querySelector("a.btn.primary");
       if (go) { const p = document.createElement("p"), b = document.importNode(go, true); b.className = ""; b.textContent = "Chỉ đường / Directions →"; p.append(b); d.append(p); }
       if (m.isPopupOpen()) m.getPopup().update();

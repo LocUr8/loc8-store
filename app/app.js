@@ -149,13 +149,13 @@
       const [url, name] = PG.p[i], short = name.split(", ")[0];
       let at = -1;
       for (const w of k === 1 ? [] : [short, short.replace(/^(Phường|Xã|Quận|Huyện|Thị xã|Thị trấn|Thành phố) (?=\D)/, "")]) {
-        for (let p = low.indexOf(w.toLowerCase()); p >= 0 && at < 0; p = low.indexOf(w.toLowerCase(), p + 1))
+        for (let p = k ? low.lastIndexOf(w.toLowerCase()) : low.indexOf(w.toLowerCase()); p >= 0 && at < 0; p = k ? (p ? low.lastIndexOf(w.toLowerCase(), p - 1) : -1) : low.indexOf(w.toLowerCase(), p + 1)) // the street from the front, areas from the end ("Hà Nội Centre, …, Hà Nội")
           if (!/[\p{L}\d]/u.test(text[p - 1] || " ") && !/[\p{L}\d]/u.test(text[p + w.length] || " ") && !hits.some((h) => p < h.b && p + w.length > h.a)) { at = p; const pre = k === 3 && text.slice(0, p).match(/(?:^|\s)((?:Phường|Xã|Thị trấn) )$/); hits.push({ a: p - (pre ? pre[1].length : 0), b: p + w.length, url }); }
         if (at >= 0) break;
       }
       if (at < 0 && (k > 0)) (k === 1 || k === 2 ? now : rest).push(`<a href="${esc(url)}">${esc(short)}</a>`);
     });
-    if (now.length) rest.push("Nay / now: " + now.reverse().join(", "));
+    if (now.length) rest.push("Nay / Now: " + now.reverse().join(", "));
     let out = "", from = 0;
     for (const h of hits.sort((x, y) => x.a - y.a)) { out += esc(text.slice(from, h.a)) + `<a href="${esc(h.url)}">${esc(text.slice(h.a, h.b))}</a>`; from = h.b; }
     return out + esc(text.slice(from)) + (rest.length ? `<br><span class="areas-line">${rest.join(", ")}</span>` : "");
@@ -166,14 +166,15 @@
   function moreHtml(s) {
     const x = hasPage(s); if (!x) return "";
     const [street, , city, , dist, , brand, bCity, bDist, type, tCity] = x, b = B[s.brand].n, name = (i) => PG.p[i][1];
-    return `<p class="more">${[bDist >= 0 && pageLink(bDist, `${b} ${name(dist)}`), pageLink(bCity, `${b} ${name(city)}`), pageLink(brand, `${b} Việt Nam`), street >= 0 && pageLink(street), dist >= 0 && pageLink(dist), pageLink(tCity, `${name(tCity)}, ${name(city)}`), pageLink(type, `${name(type)}, Việt Nam`)].filter(Boolean).join(" · ")}</p>`;
+    return `<p class="more">${[bDist >= 0 && pageLink(bDist, `${b} ${name(dist)}`), pageLink(bCity, `${b} ${name(city)}`), pageLink(brand, `${b} Việt Nam / Vietnam`), street >= 0 && pageLink(street), dist >= 0 && pageLink(dist), pageLink(tCity, `${name(tCity)}, ${name(city)}`), pageLink(type, `${name(type)}, Việt Nam / Vietnam`)].filter(Boolean).join(" · ")}</p>`;
   }
-  const typeHtml = (s) => hasPage(s) ? `<a href="${esc(PG.p[hasPage(s)[10]][0])}">${esc(B[s.brand].k)}</a>` : esc(B[s.brand].k);
+  const typeHtml = (s) => hasPage(s) ? `<a href="${esc(PG.p[hasPage(s)[10]][0])}">${esc(PG.p[hasPage(s)[10]][1])}</a>` : esc(B[s.brand].k);
   // pc is the postcode, or "=" when the address is already complete
   const fullAddress = (s) => s.pc === "=" ? s.address : [s.address, s.city === idx.regions[s.region].n ? "" : s.city, `${idx.regions[s.region].n} ${s.pc}`.trim()].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
   const directionsUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
+  const hoursHtml = (s) => { const h = hoursLabel(s); return h && (T.hours && /^\d/.test(h) ? `${T.hours}: ` : "") + esc(h); };
   const popupHtml = (s) => `<div class="pop"><h4 translate="no">${nameHtml(s)}</h4><p>${addressHtml(s)}</p>
-    <p>${[esc(hoursLabel(s)), typeHtml(s)].filter(Boolean).join(" · ")}</p>${moreHtml(s)}
+    <p>${[hoursHtml(s), typeHtml(s)].filter(Boolean).join(" · ")}</p>${moreHtml(s)}
     <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
   function fitTo(points, pad = 0.1) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
   function applyFit() {
@@ -204,7 +205,7 @@
   const countIn = (r) => state.brand ? r.b[BK.indexOf(state.brand)] : r.c;
   const options = (all, vals, cur) => `<option value="">${all}</option>` + vals.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? " selected" : ""}>${esc(l)}</option>`).join("");
   function refreshDropdowns() {
-    const regs = idx.regions.map((r, i) => [i, r.n, countIn(r)]).filter((r) => r[2]).sort((a, b) => collator.compare(a[1], b[1]));
+    const regs = idx.regions.map((r, i) => [i, r.n, countIn(r)]).filter((r) => r[2]).sort((a, b) => collator.compare(a[1].replace(/^TP\. /, ""), b[1].replace(/^TP\. /, "")));
     if (state.region >= 0 && !regs.some((r) => r[0] === state.region)) { state.region = -1; state.city = ""; }
     $("#regionSelect").innerHTML = options(T.allRegions, regs.map((r) => [r[0], `${r[1]} (${num(r[2])})`]), state.region);
     const cities = state.region < 0 ? [] : [...new Set(stores.filter((s) => s.region === state.region && (!state.brand || s.brand === state.brand)).map((s) => s.city))].filter(Boolean).sort(collator.compare);
@@ -224,7 +225,7 @@
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
       <div class="store-top">${hasPage(s) ? `<a class="brand-pill" href="${esc(PG.p[hasPage(s)[7]][0])}"` : "<span class=\"brand-pill\""} translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</${hasPage(s) ? "a" : "span"}>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
       <h3 translate="no">${nameHtml(s)}</h3><p class="addr">${addressHtml(s)}</p>
-      <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${esc(hrs)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
+      <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${hoursHtml(s)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
       ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>` : ""}
       ${moreHtml(s)}
       <div class="store-actions"><a class="dir" href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir}</a>${s.phone ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${T.call}</a>` : ""}</div></li>`;
@@ -361,7 +362,7 @@
   $("#dataNote").textContent = `${num(idx.total)} ${T.stores} · ${idx.date}`;
   const q = new URLSearchParams(location.search), rq = fold(q.get("region") || "");
   setView("list");
-  await update({ brand: B[q.get("brand")] ? q.get("brand") : "", region: rq ? idx.regions.findIndex((r) => fold(r.n) === rq) : -1 });
+  await update({ brand: B[q.get("brand")] ? q.get("brand") : "", region: rq ? idx.regions.findIndex((r) => fold(r.n).replace(/^tp\.? /, "") === rq.replace(/^tp\.? /, "")) : -1 });
   cfg.keep = () => state.me ? null : { brand: state.brand, region: state.region >= 0 ? idx.regions[state.region].n : "", city: state.city, q: $("#searchInput").value, openNow: state.openNow };
   try { // after fresh.js loaded a new version: back to what the visitor was looking at
     const k = JSON.parse(sessionStorage.getItem("loc8.keep") || "null"); sessionStorage.removeItem("loc8.keep");
