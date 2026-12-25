@@ -27,12 +27,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,400..900&family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/app/style.css?v=202612251348">
+<link rel="stylesheet" href="/app/style.css?v=202612251414">
 <style>:root { --local-font: "Noto Sans JP"; --accent: #BC002D; --accent-ink: #FFFFFF; --accent2: #BC002D; --accent2-ink: #FFFFFF; --flag: url("/JP/flag.svg") center / contain no-repeat, linear-gradient(#FFFFFF, #FFFFFF); --flag-opacity: .88; --backing: .92; }</style>
 </head>
 <body class="flag-theme busy-flag">
 <header class="topbar">
-  <div class="brandmark"><span class="logo-dot"></span><div><h1 translate="no">LOC8.STORE</h1><p>Find stores for major brands near you</p></div></div>
+  <div class="brandmark"><span class="logo-dot"></span><div><h1 translate="no">LOC8.STORE</h1><p>近くの店舗を検索 / Find stores near you</p></div></div>
   <div class="top-right"><div class="lang-note" id="dataNote"></div>
     <select class="country" id="countrySelect" aria-label="Country"><option value="/">United States</option><option value="/CA/">Canada</option><option value="/UK/">United Kingdom</option><option value="/AU/">Australia</option><option value="/SG/">Singapore</option><option value="/MY/">Malaysia</option><option value="/PH/">Philippines</option><option value="/HK/">Hong Kong</option><option value="/TW/">Taiwan</option><option value="/JP/" selected>Japan</option><option value="/TH/">Thailand</option><option value="/ID/">Indonesia</option><option value="/VN/">Vietnam</option></select></div>
 </header>
@@ -42,7 +42,7 @@
     <label class="field"><span>ブランド / Brand</span><select id="brandSelect" translate="no"></select></label>
     <label class="field"><span>都道府県 / Prefecture</span><select id="regionSelect"></select></label>
     <label class="field"><span>市区町村 / City</span><select id="citySelect" disabled></select></label>
-    <label class="field grow"><span>検索 / Search</span><input id="searchInput" type="search" placeholder="店舗名・住所…" autocomplete="off"></label>
+    <label class="field grow"><span>検索 / Search</span><input id="searchInput" type="search" placeholder="店舗名・住所… / Store name, street, city…" autocomplete="off"></label>
     <div class="filter-actions">
       <div class="split">
         <button id="searchBtn" class="btn primary" type="button">🔍 検索 / Search</button>
@@ -64,17 +64,17 @@
   <div class="map-wrap"><div id="map" role="region" aria-label="Map of stores"></div></div>
 </main>
 <nav class="mobile-toggle" aria-label="View switch">
-  <button type="button" data-view="list" class="active">☰ リスト</button>
-  <button type="button" data-view="map">🗺 地図</button>
+  <button type="button" data-view="list" class="active">☰ リスト / List</button>
+  <button type="button" data-view="map">🗺 地図 / Map</button>
 </nav>
 <footer class="foot">
   <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL. More addresses: <a href="https://www.alltheplaces.xyz/" target="_blank" rel="noopener">All The Places</a> (CC0), <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a>, <a href="https://opensource.foursquare.com/os-places/" target="_blank" rel="noopener">Foursquare OS Places</a> (Apache 2.0) and the brands’ own store lists. Place names: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Regions: Natural Earth.</p>
   <p>当サイトは独立したサイトで、掲載ブランドとは関係ありません。お出かけ前に店舗へご確認ください。 / Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
 </footer>
-<script>window.LOC8 = {"data": "/JP/data", "v": "202612251348", "lang": "ja", "miles": 0, "t": {"all": "すべて", "allBrands": "すべてのブランド", "allRegions": "すべて", "allCities": "すべて", "open": "営業中", "closed": "営業時間外", "dir": "経路", "call": "電話", "stores": "店舗", "none": "条件に合う店舗がありません。<br>No stores match these filters.", "pick": "Choose a region, or search, to see stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "h24": "24時間営業", "closedToday": "本日休業", "locating": "取得中…", "denied": "位置情報がブロックされています。ブラウザでこのサイトの位置情報を許可するか、市区町村名を入力して検索してください。<br>Location is blocked. Allow location for this site in your browser, or type a city and press Search.", "noGeo": "現在地を取得できませんでした。市区町村名を入力して検索してください。<br>Your location could not be found. Type a city and press Search instead.", "far": "最寄りの店舗まで100km以上あります。ページ上部の国をご確認ください。<br>The nearest store is over 100 km (62 miles) away. Check the country selected at the top.", "here": "現在地"}};</script>
+<script>window.LOC8 = {"data": "/JP/data", "v": "202612251414", "lang": "ja", "miles": 0, "t": {"all": "すべて / All", "allBrands": "すべてのブランド / All brands", "allRegions": "すべて / All", "allCities": "すべて / All", "open": "営業中 / Open", "closed": "営業時間外 / Closed", "dir": "経路 / Directions", "call": "電話 / Call", "stores": "店舗 / stores", "none": "条件に合う店舗がありません。<br>No stores match these filters.", "pick": "地域を選ぶか検索すると、店舗が表示されます。 / Choose a region, or search, to see stores.", "loading": "店舗を読み込み中… / Loading stores…", "error": "店舗リストを読み込めませんでした。ページを再読み込みしてください。 / The store list could not be loaded. Please refresh the page.", "h24": "24時間営業 / Open 24 hours", "closedToday": "本日休業 / Closed today", "locating": "取得中… / Locating…", "denied": "位置情報がブロックされています。ブラウザでこのサイトの位置情報を許可するか、市区町村名を入力して検索してください。<br>Location is blocked. Allow location for this site in your browser, or type a city and press Search.", "noGeo": "現在地を取得できませんでした。市区町村名を入力して検索してください。<br>Your location could not be found. Type a city and press Search instead.", "far": "最寄りの店舗まで100km以上あります。ページ上部の国をご確認ください。<br>The nearest store is over 100 km (62 miles) away. Check the country selected at the top.", "here": "現在地 / You are here", "hours": "営業時間 / Opening hours"}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="/app/app.js?v=202612251348"></script>
-<script src="/app/fresh.js?v=202612251348"></script>
+<script src="/app/app.js?v=202612251414"></script>
+<script src="/app/fresh.js?v=202612251414"></script>
 </body>
 </html>

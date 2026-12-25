@@ -27,12 +27,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,400..900&family=Noto+Sans+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="/app/style.css?v=202612251348">
+<link rel="stylesheet" href="/app/style.css?v=202612251414">
 <style>:root { --local-font: "Noto Sans TC"; --accent: #000094; --accent-ink: #FFFFFF; --accent2: #FE0000; --accent2-ink: #FFFFFF; --flag: url("/TW/o=88/flag.svg") center / contain no-repeat, linear-gradient(#FE0000, #FE0000); --flag-x: 50px; --flag-opacity: .88; --backing: .92; }</style>
 </head>
 <body class="flag-theme busy-flag">
 <header class="topbar">
-  <div class="brandmark"><span class="logo-dot"></span><div><h1 translate="no">LOC8.STORE</h1><p>Find stores for major brands near you</p></div></div>
+  <div class="brandmark"><span class="logo-dot"></span><div><h1 translate="no">LOC8.STORE</h1><p>尋找附近門市 / Find stores near you</p></div></div>
   <div class="top-right"><div class="lang-note" id="dataNote"></div>
     <select class="country" id="countrySelect" aria-label="Country"><option value="/">United States</option><option value="/CA/">Canada</option><option value="/UK/">United Kingdom</option><option value="/AU/">Australia</option><option value="/SG/">Singapore</option><option value="/MY/">Malaysia</option><option value="/PH/">Philippines</option><option value="/HK/">Hong Kong</option><option value="/TW/" selected>Taiwan</option><option value="/JP/">Japan</option><option value="/TH/">Thailand</option><option value="/ID/">Indonesia</option><option value="/VN/">Vietnam</option></select></div>
 </header>
@@ -42,7 +42,7 @@
     <label class="field"><span>品牌 / Brand</span><select id="brandSelect" translate="no"></select></label>
     <label class="field"><span>縣市 / County</span><select id="regionSelect"></select></label>
     <label class="field"><span>鄉鎮區 / Area</span><select id="citySelect" disabled></select></label>
-    <label class="field grow"><span>搜尋 / Search</span><input id="searchInput" type="search" placeholder="門市名稱、街道…" autocomplete="off"></label>
+    <label class="field grow"><span>搜尋 / Search</span><input id="searchInput" type="search" placeholder="門市名稱、街道… / Store name, street, city…" autocomplete="off"></label>
     <div class="filter-actions">
       <div class="split">
         <button id="searchBtn" class="btn primary" type="button">🔍 搜尋 / Search</button>
@@ -64,17 +64,17 @@
   <div class="map-wrap"><div id="map" role="region" aria-label="Map of stores"></div></div>
 </main>
 <nav class="mobile-toggle" aria-label="View switch">
-  <button type="button" data-view="list" class="active">☰ 列表</button>
-  <button type="button" data-view="map">🗺 地圖</button>
+  <button type="button" data-view="list" class="active">☰ 列表 / List</button>
+  <button type="button" data-view="map">🗺 地圖 / Map</button>
 </nav>
 <footer class="foot">
   <p>Store and map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the ODbL. More addresses: <a href="https://www.alltheplaces.xyz/" target="_blank" rel="noopener">All The Places</a> (CC0), <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a>, <a href="https://opensource.foursquare.com/os-places/" target="_blank" rel="noopener">Foursquare OS Places</a> (Apache 2.0) and the brands’ own store lists. Place names: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Regions: Natural Earth.</p>
   <p>本網站為獨立網站，與所列品牌無關。出發前請先向門市確認。 / Independent site, not affiliated with the brands shown. Community-mapped data may be incomplete or out of date; check with the store before you travel.</p>
 </footer>
-<script>window.LOC8 = {"data": "/TW/data", "v": "202612251348", "lang": "zh-Hant", "miles": 0, "t": {"all": "全部", "allBrands": "所有品牌", "allRegions": "全部", "allCities": "全部", "open": "營業中", "closed": "休息中", "dir": "路線", "call": "致電", "stores": "間門市", "none": "找不到符合條件的門市。<br>No stores match these filters.", "pick": "Choose a region, or search, to see stores.", "loading": "Loading stores…", "error": "The store list could not be loaded. Please refresh the page.", "h24": "24 小時營業", "closedToday": "今日休息", "locating": "定位中…", "denied": "位置存取已被封鎖。請在瀏覽器允許本網站使用位置，或輸入地區名稱再按搜尋。<br>Location is blocked. Allow location for this site in your browser, or type a city and press Search.", "noGeo": "無法取得您的位置。請輸入地區名稱再按搜尋。<br>Your location could not be found. Type a city and press Search instead.", "far": "最近的門市距離您超過 100 公里。請檢查頁面頂部所選的國家或地區。<br>The nearest store is over 100 km (62 miles) away. Check the country selected at the top.", "here": "您的位置"}};</script>
+<script>window.LOC8 = {"data": "/TW/data", "v": "202612251414", "lang": "zh-Hant", "miles": 0, "t": {"all": "全部 / All", "allBrands": "所有品牌 / All brands", "allRegions": "全部 / All", "allCities": "全部 / All", "open": "營業中 / Open", "closed": "休息中 / Closed", "dir": "路線 / Directions", "call": "致電 / Call", "stores": "間門市 / stores", "none": "找不到符合條件的門市。<br>No stores match these filters.", "pick": "請選擇地區或搜尋，以顯示門市。 / Choose a region, or search, to see stores.", "loading": "正在載入門市… / Loading stores…", "error": "無法載入門市列表。請重新整理頁面。 / The store list could not be loaded. Please refresh the page.", "h24": "24 小時營業 / Open 24 hours", "closedToday": "今日休息 / Closed today", "locating": "定位中… / Locating…", "denied": "位置存取已被封鎖。請在瀏覽器允許本網站使用位置，或輸入地區名稱再按搜尋。<br>Location is blocked. Allow location for this site in your browser, or type a city and press Search.", "noGeo": "無法取得您的位置。請輸入地區名稱再按搜尋。<br>Your location could not be found. Type a city and press Search instead.", "far": "最近的門市距離您超過 100 公里。請檢查頁面頂部所選的國家或地區。<br>The nearest store is over 100 km (62 miles) away. Check the country selected at the top.", "here": "您的位置 / You are here", "hours": "營業時間 / Opening hours"}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="/app/app.js?v=202612251348"></script>
-<script src="/app/fresh.js?v=202612251348"></script>
+<script src="/app/app.js?v=202612251414"></script>
+<script src="/app/fresh.js?v=202612251414"></script>
 </body>
 </html>

@@ -43,8 +43,10 @@
   // ---------- opening hours (common OpenStreetMap patterns) ----------
   const DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
   const parsed = new Map();
-  function parseHours(txt) {
-    if (parsed.has(txt)) return parsed.get(txt);
+  function parseHours(raw) {
+    if (parsed.has(raw)) return parsed.get(raw);
+    // "Mo-Sa 08:00-22:00, Su 10:00-16:00", "00:00+", "08:00-18:00+", "24 hours"
+    const txt = raw.trim().replace(/([\d+]|off|closed)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/gi, "$1; ").replace(/\b00:00\+/g, (x, i, s) => (/-\s*$/.test(s.slice(0, i)) ? "24:00" : "00:00-24:00")).replace(/(-\s*\d{1,2}:\d\d)\+/g, "$1").replace(/^24 hours$/i, "24/7");
     const D = "(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)";
     const re = new RegExp(`^((?:${D}(?:\\s*-\\s*${D})?(?:\\s*,\\s*|\\s*(?=[\\d:oc])|$))*):?\\s*(.*)$`);
     let week = Array.from({ length: 7 }, () => []), ok = true;
@@ -65,8 +67,8 @@
       const t = spans.map((x) => { const o = x[1] * 60 + +x[2]; let c = x[3] * 60 + +x[4]; if (c <= o) c += 1440; return [o, c]; });
       days.forEach((d) => (week[d] = t));
     }
-    const res = ok && week.some((d) => d.length) ? week : null;
-    parsed.set(txt, res); return res;
+    const res = ok && (week.some((d) => d.length) || /^(off|closed)$/i.test(txt)) ? week : null;
+    parsed.set(raw, res); return res;
   }
   // Current weekday and minute in a store's own time zone
   const clocks = new Map(); let clockAt = 0;
@@ -87,7 +89,7 @@
   const hm = (m) => { m %= 1440; return String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
   function hoursLabel(s) { // today's hours
     if (!s.hours) return "";
-    const w = parseHours(s.hours); if (!w) return s.hours;
+    const w = parseHours(s.hours); if (!w) return /\d/.test(s.hours) ? s.hours.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g, (x) => ({ Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun" })[x]).replace(/\bPH\b/g, "holidays") : ""; // never codes
     const d = w[localNow(idx.regions[s.region].tz).d];
     if (!d.length) return T.closedToday;
     return d[0][1] - d[0][0] >= 1439 ? T.h24 : d.map(([o, c]) => `${hm(o)} – ${hm(c)}`).join(", ");
@@ -172,7 +174,7 @@
   // pc is the postcode, or "=" when the address is already complete
   const fullAddress = (s) => s.pc === "=" ? s.address : [s.address, s.city === idx.regions[s.region].n ? "" : s.city, `${idx.regions[s.region].n} ${s.pc}`.trim()].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
   const directionsUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
-  const hoursHtml = (s) => { const h = hoursLabel(s); return h && (T.hours && /^\d/.test(h) ? `${T.hours}: ` : "") + esc(h); };
+  const hoursHtml = (s) => { const h = hoursLabel(s); return h && (T.hours && /^\d\d:\d\d/.test(h) ? `${T.hours}: ` : "") + esc(h); };
   const popupHtml = (s) => `<div class="pop"><h4 translate="no">${nameHtml(s)}</h4><p>${addressHtml(s)}</p>
     <p>${[hoursHtml(s), typeHtml(s)].filter(Boolean).join(" · ")}</p>${moreHtml(s)}
     <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
