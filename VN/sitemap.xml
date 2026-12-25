@@ -80,8 +80,6 @@
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Cao/33/Highlands-Coffee.htm</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Cao/6/Lotteria.htm</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Cao/Highlands-Coffee.htm</loc></url>
-<url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Du/</loc></url>
-<url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Du/1/The-Coffee-House.htm</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Gia-Thieu/</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Gia-Thieu/235/Circle-K.htm</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Nguyen-Gia-Thieu/258/Phuc-Long.htm</loc></url>
@@ -90,6 +88,7 @@
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Suoi-Hoa/</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Thanh-Bac/</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Thanh-Bac/38/WinMart.htm</loc></url>
+<url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/The-Coffee-House.htm</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Thien-Duc/</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Thien-Duc/3/WinMart.htm</loc></url>
 <url><loc>https://loc8.store/VN/Bac-Ninh/Phuong-Kinh-Bac/Thien-Duc/695/WinMart.htm</loc></url>
@@ -412,6 +411,8 @@
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Highlands-Coffee-2.htm</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Highlands-Coffee-3.htm</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Highlands-Coffee-4.htm</loc></url>
+<url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Highlands-Coffee-5.htm</loc></url>
+<url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Highlands-Coffee-6.htm</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Highlands-Coffee.htm</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Hoa-Cuong-Bac/</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Hoa-Cuong-Nam/</loc></url>
@@ -431,9 +432,6 @@
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Phan-Dang-Luu/</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Phan-Dang-Luu/53/WinMart.htm</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Phuc-Long.htm</loc></url>
-<url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Tran-Quoc-Toan/</loc></url>
-<url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Tran-Quoc-Toan/62/Highlands-Coffee-2.htm</loc></url>
-<url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Tran-Quoc-Toan/62/Highlands-Coffee.htm</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Trung-Nu-Vuong/</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Trung-Nu-Vuong/278C/WinMart.htm</loc></url>
 <url><loc>https://loc8.store/VN/Da-Nang/Phuong-Hoa-Cuong/Truong-Chi-Cuong/</loc></url>
@@ -1732,12 +1730,11 @@
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Dinh-Tien-Hoang/</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Dinh-Tien-Hoang/172/WinMart.htm</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Dinh-Tien-Hoang/Phuc-Long.htm</loc></url>
+<url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Lotteria.htm</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Ly-Van-Phuc/</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Ly-Van-Phuc/33/WinMart.htm</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Nguyen-Dinh-Chieu/</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Nguyen-Dinh-Chieu/98/WinMart.htm</loc></url>
-<url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Nguyen-Hue/</loc></url>
-<url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Nguyen-Hue/2/Lotteria.htm</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Nguyen-Huu-Cau/</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Nguyen-Huu-Cau/32/Circle-K.htm</loc></url>
 <url><loc>https://loc8.store/VN/HCMC/Phuong-Tan-Dinh/Nguyen-Huu-Tu/</loc></url>
@@ -4776,10 +4773,10 @@
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Dien-Bien-Phu/WinMart.htm</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Ha-Noi/</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Ha-Noi/Phuc-Long.htm</loc></url>
+<url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Highlands-Coffee.htm</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Hung-Vuong/</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Hung-Vuong/8/Highlands-Coffee.htm</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Le-Loi/</loc></url>
-<url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Le-Loi/05/Highlands-Coffee.htm</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Le-Loi/38/Highlands-Coffee.htm</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Le-Loi/64/KFC.htm</loc></url>
 <url><loc>https://loc8.store/VN/Hue/Phuong-Thuan-Hoa/Le-Loi/Starbucks.htm</loc></url>
