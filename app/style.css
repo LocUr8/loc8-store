@@ -236,3 +236,7 @@ a.brand-pill, .leaflet-popup-content a.brand-pill { text-decoration: none; }
 .more { margin: 8px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
 .leaflet-popup-content .pop p.more { margin: 8px 0; }
 .region a { padding: 0 6px; text-decoration: none; font-weight: 700; }
+.leaflet-tooltip.brief { white-space: normal; width: max-content; max-width: 250px; padding: 8px 11px; border: 0; border-radius: 10px; font-family: inherit; line-height: 1.35; box-shadow: 0 3px 14px rgba(0, 0, 0, .25); }
+.brief strong { display: block; font-size: 15px; color: #0b57d0; }
+.brief span { display: block; font-size: 12px; color: var(--muted); }
+.brief small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); opacity: .8; }

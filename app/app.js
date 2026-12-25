@@ -220,8 +220,8 @@
   }
 
   // ---------- render ----------
-  let current = [], turn = 0, hoverT = 0;
-  const hover = matchMedia("(hover: hover)").matches; // with a mouse, the pop-up opens on moving over a pin and stays, so its links can be clicked
+  let current = [], turn = 0;
+  const hover = matchMedia("(hover: hover)").matches; // a mouse is in use: short labels on moving over a pin
   function card(s) {
     const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
@@ -264,7 +264,11 @@
     renderList();
     clusters.addLayers(current.map((s) => {
       const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), alt: s.name }).bindPopup(() => popupHtml(s)).on("click", () => select(s.id, true));
-      if (hover) m.on("mouseover", () => { clearTimeout(hoverT); hoverT = setTimeout(() => { if (m.isPopupOpen()) return; const o = m.getPopup().options; o.autoPan = false; m.openPopup(); o.autoPan = true; }, 150); }).on("mouseout", () => clearTimeout(hoverT));
+      // Two steps: moving over a pin shows a short label, a click opens the full window with all links
+      if (hover) {
+        m.bindTooltip(() => `<strong>${esc(s.name)}</strong><span>${esc(fullAddress(s))}</span><small>${esc(T.tip)}</small>`, { direction: "top", offset: [0, -34], className: "brief", opacity: 1 });
+        m.on("tooltipopen", () => { if (m.isPopupOpen()) m.closeTooltip(); }).on("popupopen", () => m.closeTooltip());
+      }
       markers.set(s.id, m); return m;
     }));
     if (!fit) return;
