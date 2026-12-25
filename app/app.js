@@ -366,5 +366,16 @@
   const q = new URLSearchParams(location.search), rq = fold(q.get("region") || "");
   setView("list");
   await update({ brand: B[q.get("brand")] ? q.get("brand") : "", region: rq ? idx.regions.findIndex((r) => fold(r.n) === rq) : -1 });
+  cfg.keep = () => state.me ? null : { brand: state.brand, region: state.region >= 0 ? idx.regions[state.region].n : "", city: state.city, q: $("#searchInput").value, openNow: state.openNow };
+  try { // after fresh.js loaded a new version: back to what the visitor was looking at
+    const k = JSON.parse(sessionStorage.getItem("loc8.keep") || "null"); sessionStorage.removeItem("loc8.keep");
+    if (k && k.p === location.pathname) {
+      const r = k.region ? idx.regions.findIndex((x) => x.n === k.region) : -1;
+      $("#searchInput").value = k.q || ""; $("#openNow").checked = !!k.openNow;
+      await update({ brand: B[k.brand] ? k.brand : "", region: r, q: k.q || "", openNow: !!k.openNow });
+      if (k.city && r >= 0 && [...$("#citySelect").options].some((o) => o.value === k.city)) await update({ city: k.city });
+      scrollTo(0, k.y || 0);
+    }
+  } catch (e) { /* start afresh */ }
   document.body.dataset.ready = "1";
 })();
