@@ -151,10 +151,6 @@
       for (const w of k === 1 ? [] : [short, short.replace(/^(Phường|Xã|Quận|Huyện|Thị xã|Thị trấn|Thành phố) (?=\D)/, "")]) {
         for (let p = low.indexOf(w.toLowerCase()); p >= 0 && at < 0; p = low.indexOf(w.toLowerCase(), p + 1))
           if (!/[\p{L}\d]/u.test(text[p - 1] || " ") && !/[\p{L}\d]/u.test(text[p + w.length] || " ") && !hits.some((h) => p < h.b && p + w.length > h.a)) { at = p; const pre = k === 3 && text.slice(0, p).match(/(?:^|\s)((?:Phường|Xã|Thị trấn) )$/); hits.push({ a: p - (pre ? pre[1].length : 0), b: p + w.length, url }); }
-        if (at >= 0 && k === 0) { // the house number leads to the store itself
-          const no = text.slice(0, at).match(/(\d[\w\/&-]*)\s+$/);
-          if (no) hits.push({ a: no.index, b: no.index + no[1].length, url: PG.s[s.id - 1] });
-        }
         if (at >= 0) break;
       }
       if (at < 0 && (k > 0)) (k === 1 || k === 2 ? now : rest).push(`<a href="${esc(url)}">${esc(short)}</a>`);
