@@ -119,7 +119,7 @@
   }
 
   // ---------- map ----------
-  const map = L.map("map");
+  const map = L.map("map"), steps = twoStep(map); // short label first, then the full window: label.js
   const [bs, bw, bn, be] = idx.box;
   map.setView([(bs + bn) / 2, (bw + be) / 2], 5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -221,7 +221,6 @@
 
   // ---------- render ----------
   let current = [], turn = 0;
-  const hover = matchMedia("(hover: hover)").matches; // a mouse is in use: short labels on moving over a pin
   function card(s) {
     const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
@@ -263,12 +262,8 @@
     $("#resultCount").textContent = num(current.length);
     renderList();
     clusters.addLayers(current.map((s) => {
-      const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), alt: s.name }).bindPopup(() => popupHtml(s)).on("click", () => select(s.id, true));
-      // Two steps: moving over a pin shows a short label, a click opens the full window with all links
-      if (hover) {
-        m.bindTooltip(() => `<strong>${esc(s.name)}</strong><span>${esc(fullAddress(s))}</span><small>${esc(T.tip)}</small>`, { direction: "top", offset: [0, -34], className: "brief", opacity: 1 });
-        m.on("tooltipopen", () => { if (m.isPopupOpen()) m.closeTooltip(); }).on("popupopen", () => m.closeTooltip());
-      }
+      const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), alt: s.name }).bindPopup(() => popupHtml(s));
+      steps(m, () => `<strong>${esc(s.name)}</strong><span>${esc(fullAddress(s))}</span><small>${esc(T.tip)}</small>`, 34).on("click", () => select(s.id, true));
       markers.set(s.id, m); return m;
     }));
     if (!fit) return;
