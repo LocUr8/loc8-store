@@ -227,3 +227,12 @@ html:has(.flag-theme) { scroll-padding-top: calc(var(--head-h) + 10px); }
 @media (max-width: 480px) { .flag-theme .topbar::before { background-position: calc(50% + var(--flag-x, 26px)) center, 0 0; } }
 .busy-flag .brandmark > div, .busy-flag .lang-note { background: rgba(255,255,255,var(--backing, .75)); border-radius: 8px; padding: 3px 9px; }
 @media (max-width: 860px) { .busy-flag .brandmark { gap: 6px; } .busy-flag .brandmark > div { padding: 2px 5px; } }
+
+/* Links to the pages of stores, streets and areas */
+.store h3 a, .store .addr a, .pop h4 a, .leaflet-popup-content .pop p a, .store .more a, .region a { color: #0b57d0; text-decoration: none; }
+.store .addr a, .leaflet-popup-content .pop p a { text-decoration: underline; text-underline-offset: 2px; }
+.store h3 a:hover, .pop h4 a:hover { text-decoration: underline; }
+a.brand-pill, .leaflet-popup-content a.brand-pill { text-decoration: none; }
+.more { margin: 8px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.leaflet-popup-content .pop p.more { margin: 8px 0; }
+.region a { padding: 0 6px; text-decoration: none; font-weight: 700; }

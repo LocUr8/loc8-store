@@ -9,6 +9,13 @@
   // Country addresses are upper case (/VN/); send /vn, /Vn/ and so on to the right one.
   var m = location.pathname.match(/^\/([a-z]{2})(\/.*)?$/i);
   if (m && m[1] !== m[1].toUpperCase()) location.replace("/" + m[1].toUpperCase() + (m[2] || "/") + location.search + location.hash);
+  // Landing pages keep the capitals of their names (/VN/HCMC/Phuong-Sai-Gon/): find the page whatever the capitals typed.
+  else if (/^\/VN\/./.test(location.pathname)) fetch("/VN/data/pages.json").then(function (r) { return r.json(); }).then(function (d) {
+    var norm = function (u) { return u.toLowerCase().replace(/index\.html$|\/+$/, "").replace(/\.html?$/, ""); };
+    var want = norm(decodeURI(location.pathname)).replace(/^\/vn\/(ho-chi-minh(-city)?|tp-hcm|saigon|sai-gon)(?=\/|$)/, "/vn/hcmc");
+    var hit = d.p.map(function (x) { return x[0]; }).concat(d.s).find(function (u) { return norm(u) === want; });
+    if (hit && hit !== location.pathname) location.replace(hit + location.search);
+  }).catch(function () {});
 </script>
 </head>
 <body style="font-family:system-ui,sans-serif;text-align:center;padding:15vh 16px">

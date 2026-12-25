@@ -19,6 +19,7 @@
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return r.json();
   };
+  const pagesP = window.LOC8.pages ? fetch(`${window.LOC8.data}/pages.json?v=${window.LOC8.v}`).then((r) => r.json()).catch(() => null) : null;
   let idx;
   try { idx = await getJson("index.json"); }
   catch (e) { $("#storeList").innerHTML = `<li class="empty">${T.error}</li>`; return; }
@@ -134,11 +135,49 @@
       iconSize: active ? [36, 36] : [28, 28], iconAnchor: active ? [18, 36] : [14, 28], popupAnchor: [0, -30]
     });
   }
+  // Countries with a landing page for each store: the store name links to it (same order as the store file)
+  const PG = await pagesP;
+  const nameHtml = (s) => PG && PG.s[s.id - 1] ? `<a href="${esc(PG.s[s.id - 1])}">${esc(s.name)}</a>` : esc(s.name);
+  // The street, ward, district and city named in an address become links to their own pages; those not named follow on a line below
+  function addressHtml(s) {
+    const text = fullAddress(s), links = PG && PG.x[s.id - 1];
+    if (!links) return esc(text);
+    const low = text.toLowerCase(), hits = [], rest = [], now = [];
+    [0, 3, 4, 5, 2, 1].forEach((k) => { // street, former ward, district and province, city; then the new ward
+      const i = links[k];
+      if (!(i >= 0)) return;
+      const [url, name] = PG.p[i], short = name.split(", ")[0];
+      let at = -1;
+      for (const w of k === 1 ? [] : [short, short.replace(/^(Phường|Xã|Quận|Huyện|Thị xã|Thị trấn|Thành phố) (?=\D)/, "")]) {
+        for (let p = low.indexOf(w.toLowerCase()); p >= 0 && at < 0; p = low.indexOf(w.toLowerCase(), p + 1))
+          if (!/[\p{L}\d]/u.test(text[p - 1] || " ") && !/[\p{L}\d]/u.test(text[p + w.length] || " ") && !hits.some((h) => p < h.b && p + w.length > h.a)) { at = p; const pre = k === 3 && text.slice(0, p).match(/(?:^|\s)((?:Phường|Xã|Thị trấn) )$/); hits.push({ a: p - (pre ? pre[1].length : 0), b: p + w.length, url }); }
+        if (at >= 0 && k === 0) { // the house number leads to the store itself
+          const no = text.slice(0, at).match(/(\d[\w\/&-]*)\s+$/);
+          if (no) hits.push({ a: no.index, b: no.index + no[1].length, url: PG.s[s.id - 1] });
+        }
+        if (at >= 0) break;
+      }
+      if (at < 0 && (k > 0)) (k === 1 || k === 2 ? now : rest).push(`<a href="${esc(url)}">${esc(short)}</a>`);
+    });
+    if (now.length) rest.push("Nay / now: " + now.reverse().join(", "));
+    let out = "", from = 0;
+    for (const h of hits.sort((x, y) => x.a - y.a)) { out += esc(text.slice(from, h.a)) + `<a href="${esc(h.url)}">${esc(text.slice(h.a, h.b))}</a>`; from = h.b; }
+    return out + esc(text.slice(from)) + (rest.length ? `<br><span class="areas-line">${rest.join(", ")}</span>` : "");
+  }
+  const pageLink = (i, label) => `<a href="${esc(PG.p[i][0])}">${esc(label || PG.p[i][1])}</a> (${num(PG.p[i][2])})`;
+  const hasPage = (s) => PG && PG.x[s.id - 1];
+  // "More": the same brand in the district, the city and the country, all stores of the street, all of the same type
+  function moreHtml(s) {
+    const x = hasPage(s); if (!x) return "";
+    const [street, , city, , dist, , brand, bCity, bDist, type, tCity] = x, b = B[s.brand].n, name = (i) => PG.p[i][1];
+    return `<p class="more">${[bDist >= 0 && pageLink(bDist, `${b} ${name(dist)}`), pageLink(bCity, `${b} ${name(city)}`), pageLink(brand, `${b} Việt Nam`), street >= 0 && pageLink(street), dist >= 0 && pageLink(dist), pageLink(tCity, `${name(tCity)}, ${name(city)}`), pageLink(type, `${name(type)}, Việt Nam`)].filter(Boolean).join(" · ")}</p>`;
+  }
+  const typeHtml = (s) => hasPage(s) ? `<a href="${esc(PG.p[hasPage(s)[10]][0])}">${esc(B[s.brand].k)}</a>` : esc(B[s.brand].k);
   // pc is the postcode, or "=" when the address is already complete
   const fullAddress = (s) => s.pc === "=" ? s.address : [s.address, s.city === idx.regions[s.region].n ? "" : s.city, `${idx.regions[s.region].n} ${s.pc}`.trim()].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
   const directionsUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
-  const popupHtml = (s) => `<div class="pop"><h4 translate="no">${esc(s.name)}</h4><p>${esc(fullAddress(s))}</p>
-    <p>${esc([hoursLabel(s), B[s.brand].k].filter(Boolean).join(" · "))}</p>
+  const popupHtml = (s) => `<div class="pop"><h4 translate="no">${nameHtml(s)}</h4><p>${addressHtml(s)}</p>
+    <p>${[esc(hoursLabel(s)), typeHtml(s)].filter(Boolean).join(" · ")}</p>${moreHtml(s)}
     <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
   function fitTo(points, pad = 0.1) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
   function applyFit() {
@@ -149,7 +188,7 @@
   }
 
   // ---------- filters ----------
-  const haystack = (s) => s._h || (s._h = fold([s.name, B[s.brand].n, s.address, s.city, idx.regions[s.region].n, s.pc].join(" ")));
+  const haystack = (s) => s._h || (s._h = fold([s.name, B[s.brand].n, s.address, s.city, PG && PG.x[s.id - 1] ? PG.p[PG.x[s.id - 1][1]][1] : "", idx.regions[s.region].n, s.pc].join(" ")));
   function filtered() {
     const words = fold(state.q.trim()).split(/\s+/).filter(Boolean);
     const list = stores.filter((s) =>
@@ -182,14 +221,16 @@
   }
 
   // ---------- render ----------
-  let current = [], turn = 0;
+  let current = [], turn = 0, hoverT = 0;
+  const hover = matchMedia("(hover: hover)").matches; // with a mouse, the pop-up opens on moving over a pin and stays, so its links can be clicked
   function card(s) {
     const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
-      <div class="store-top"><span class="brand-pill" translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</span>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
-      <h3 translate="no">${esc(s.name)}</h3><p class="addr">${esc(fullAddress(s))}</p>
+      <div class="store-top">${hasPage(s) ? `<a class="brand-pill" href="${esc(PG.p[hasPage(s)[7]][0])}"` : "<span class=\"brand-pill\""} translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</${hasPage(s) ? "a" : "span"}>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
+      <h3 translate="no">${nameHtml(s)}</h3><p class="addr">${addressHtml(s)}</p>
       <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${esc(hrs)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
       ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>` : ""}
+      ${moreHtml(s)}
       <div class="store-actions"><a class="dir" href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir}</a>${s.phone ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${T.call}</a>` : ""}</div></li>`;
   }
   const isFar = () => state.me && current.length && current[0]._d > 100;
@@ -201,7 +242,7 @@
   function renderOverview(fit) {
     const regs = idx.regions.map((r, i) => ({ r, i, n: countIn(r) })).filter((x) => x.n).sort((a, b) => b.n - a.n);
     $("#resultCount").textContent = num(regs.reduce((a, x) => a + x.n, 0));
-    $("#storeList").innerHTML = `<li class="notice">${T.pick}</li>` + regs.map((x) => `<li class="region" data-region="${x.i}" tabindex="0"><span>${esc(x.r.n)}</span><small>${num(x.n)}</small></li>`).join("");
+    $("#storeList").innerHTML = `<li class="notice">${T.pick}</li>` + regs.map((x) => `<li class="region" data-region="${x.i}" tabindex="0"><span>${esc(x.r.n)}</span><small>${num(x.n)}</small>${PG && PG.r[x.r.n] ? ` <a href="${esc(PG.r[x.r.n])}" aria-label="${esc(x.r.n)}">→</a>` : ""}</li>`).join("");
     $("#loadMore").hidden = true;
     regs.forEach((x) => {
       const d = Math.round(26 + 6 * Math.log10(x.n));
@@ -223,7 +264,8 @@
     $("#resultCount").textContent = num(current.length);
     renderList();
     clusters.addLayers(current.map((s) => {
-      const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), title: s.name }).bindPopup(() => popupHtml(s)).on("click", () => select(s.id, true));
+      const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), alt: s.name }).bindPopup(() => popupHtml(s)).on("click", () => select(s.id, true));
+      if (hover) m.on("mouseover", () => { clearTimeout(hoverT); hoverT = setTimeout(() => { if (m.isPopupOpen()) return; const o = m.getPopup().options; o.autoPan = false; m.openPopup(); o.autoPan = true; }, 150); }).on("mouseout", () => clearTimeout(hoverT));
       markers.set(s.id, m); return m;
     }));
     if (!fit) return;

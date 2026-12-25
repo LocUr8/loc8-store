@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://loc8.store/sitemap.xml
+Sitemap: https://loc8.store/VN/sitemap.xml

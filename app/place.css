@@ -1,0 +1,27 @@
+/* Landing pages of provinces, wards, streets and stores */
+a.brandmark { color: inherit; text-decoration: none; }
+.brandmark p.bm { font: 700 24px/1.1 "Roboto Flex", Roboto, Arial, sans-serif; font-variation-settings: "opsz" 28, "wdth" 60; margin: 0; opacity: 1; }
+.place { max-width: 1000px; margin: 0 auto; padding: 18px 24px 32px; }
+.place h1 { font-size: 32px; line-height: 1.2; margin: 8px 0; }
+.place h2 { font-size: 22px; margin: 28px 0 10px; }
+.place small { font-weight: 400; color: var(--muted); }
+.place a { color: #0b57d0; }
+.place a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--accent-ink); }
+.crumbs { font-size: 13px; color: var(--muted); line-height: 1.9; }
+.lead { margin: 0 0 14px; color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); }
+.place #map { height: 320px; border-radius: var(--radius); box-shadow: var(--shadow); background: #e9e4dc; z-index: 0; }
+.links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 16px; }
+.links li { padding: 5px 0; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.cards li { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; overflow-wrap: anywhere; }
+.cards .nm { display: block; font-weight: 600; margin-top: 8px; }
+.cards p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.cards .dist { float: right; font-size: 13px; color: var(--muted); }
+.facts { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 6px 16px; margin: 12px 0; }
+.facts div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.facts div:last-child { border: 0; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; }
+.areas { max-width: 1400px; margin: 0 auto; padding: 0 24px 16px; }
+.areas a { color: #0b57d0; }
