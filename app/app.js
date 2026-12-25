@@ -13,6 +13,20 @@
 
   $("#countrySelect").addEventListener("change", (e) => { location.href = e.target.value; });
 
+  // ---------- a comma after the shop, building or lot number: "123, Orchard Road" ----------
+  // Only commas are added, when shown; the stored data stays as it is. cfg.comma (pages.py) switches it on; Vietnam's data already has them
+  // comma:start
+  const NUM = "(?:(?:No|Nos|Lot|Blk|Block|Unit|Shop)\\.? *)?#?[A-Z]{0,3}\\d+[A-Za-z]?(?:/\\d+[A-Za-z]?)*(?: ?[-–&] ?#?[A-Z]{0,2}\\d+[A-Za-z]?(?:[/-]\\d+)*)*";
+  const ROAD = "(?:Street|St|Avenue|Ave|Av|Road|Rd|Mile|Miles|Highway|Hwy|Line|Court|Place|Way|Drive|Dr|Terrace|Side ?road)";
+  const COMMA = new RegExp("(^|, *)(" + NUM + ") +(?!(?:Utama|Borneo|Mont|Shamelin|Speedmart|Somerset|Stor(?:e?y|ies|eys)|Floors?|Levels?|Units?|Hours?|Km|Miles?|Star|and|to|or|of|dan|Ulu|Ilir|Chome|AM|Corners|Points)\\b|" + ROAD + "\\.?(?: *(?:,|#|\\(|$)| +[NSEW]{1,2}\\b)|[A-Z]\\d*(?:,|$)|[-–&/(,.號号¿@+])(?=[^\\d\\s]|\\d+(?:st|nd|rd|th)\\b|\\d+[A-Za-z]? " + ROAD + "\\b)", "gi");
+  // zip: how many digits a postcode has where it can stand in front of a town ("42600 Jenjarom")
+  const comma = (a, zip) => {
+    for (let i = 0; i < 3; i++) a = a.replace(COMMA, (all, pre, n) => (zip && n.length === zip && /^\d+$/.test(n) && (pre || zip > 4)) || (/^[A-Z]+\d+$/i.test(n) && !/^(?:No|Lot|Blk|Block|Unit|Shop)/i.test(n)) ? all : `${pre}${n}, `);
+    return a;
+  };
+  // comma:end
+  const commaName = (n) => { const i = n.indexOf(" – "); return i < 0 ? n : n.slice(0, i + 3) + comma(n.slice(i + 3), cfg.comma); };
+
   // ---------- data ----------
   const getJson = async (f) => {
     const r = await fetch(`${cfg.data}/${f}?v=${cfg.v}`);
@@ -33,6 +47,7 @@
     if (!loading.has(f)) loading.set(f, getJson(f).then((d) => {
       d.s.forEach((a) => {
         const s = { id: stores.length + 1, brand: BK[a[0]], lat: a[1] / 1e5, lng: a[2] / 1e5, name: a[3], address: a[4], region: a[5], city: d.c[a[6]] || "", phone: a[7] || "", hours: d.h[a[8]] || "", tags: a[9] || 0, pc: a[10] || "" };
+        if (cfg.comma >= 0) { s.address = comma(s.address, cfg.comma); s.name = commaName(s.name); }
         stores.push(s); byId.set(s.id, s);
       });
       ready.add(f);
@@ -168,14 +183,16 @@
   function moreHtml(s) {
     const x = hasPage(s); if (!x) return "";
     const [street, , city, , dist, , brand, bCity, bDist, type, tCity] = x, b = B[s.brand].n, name = (i) => PG.p[i][1];
-    return `<p class="more">${[bDist >= 0 && pageLink(bDist, `${b} ${name(dist)}`), pageLink(bCity, `${b} ${name(city)}`), pageLink(brand, `${b} Việt Nam / Vietnam`), street >= 0 && pageLink(street), dist >= 0 && pageLink(dist), pageLink(tCity, `${name(tCity)}, ${name(city)}`), pageLink(type, `${name(type)}, Việt Nam / Vietnam`)].filter(Boolean).join(" · ")}</p>`;
+    return `<p class="more" translate="no">${[bDist >= 0 && pageLink(bDist, `${b} ${name(dist)}`), pageLink(bCity, `${b} ${name(city)}`), pageLink(brand, `${b} Việt Nam / Vietnam`), street >= 0 && pageLink(street), dist >= 0 && pageLink(dist), pageLink(tCity, `${name(tCity)}, ${name(city)}`), pageLink(type, `${name(type)}, Việt Nam / Vietnam`)].filter(Boolean).join(" · ")}</p>`;
   }
   const typeHtml = (s) => hasPage(s) ? `<a href="${esc(PG.p[hasPage(s)[10]][0])}">${esc(PG.p[hasPage(s)[10]][1])}</a>` : esc(B[s.brand].k);
   // pc is the postcode, or "=" when the address is already complete
   const fullAddress = (s) => s.pc === "=" ? s.address : [s.address, s.city === idx.regions[s.region].n ? "" : s.city, `${idx.regions[s.region].n} ${s.pc}`.trim()].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
   const directionsUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
   const hoursHtml = (s) => { const h = hoursLabel(s); return h && (T.hours && /^\d\d:\d\d/.test(h) ? `${T.hours}: ` : "") + esc(h); };
-  const popupHtml = (s) => `<div class="pop"><h4 translate="no">${nameHtml(s)}</h4><p>${addressHtml(s)}</p>
+  // Browser translators rewrite addresses ("123, Nguyễn Huệ" -> "123 Nguyen Hue Street"): keep those in Latin letters as they are
+  const asIs = (s) => (/[\u0E00-\u0E7F\u3040-\u9FFF]/.test(s.address) ? "" : ' translate="no"');
+  const popupHtml = (s) => `<div class="pop"><h4 translate="no">${nameHtml(s)}</h4><p${asIs(s)}>${addressHtml(s)}</p>
     <p>${[hoursHtml(s), typeHtml(s)].filter(Boolean).join(" · ")}</p>${moreHtml(s)}
     <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
   function fitTo(points, pad = 0.1) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
@@ -225,7 +242,7 @@
     const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
       <div class="store-top">${hasPage(s) ? `<a class="brand-pill" href="${esc(PG.p[hasPage(s)[7]][0])}"` : "<span class=\"brand-pill\""} translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</${hasPage(s) ? "a" : "span"}>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
-      <h3 translate="no">${nameHtml(s)}</h3><p class="addr">${addressHtml(s)}</p>
+      <h3 translate="no">${nameHtml(s)}</h3><p class="addr"${asIs(s)}>${addressHtml(s)}</p>
       <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${hoursHtml(s)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
       ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>` : ""}
       ${moreHtml(s)}
@@ -263,7 +280,7 @@
     renderList();
     clusters.addLayers(current.map((s) => {
       const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), alt: s.name }).bindPopup(() => popupHtml(s));
-      steps(m, () => `<strong>${esc(s.name)}</strong><span>${esc(fullAddress(s))}</span><small>${esc(T.tip)}</small>`, 34).on("click", () => select(s.id, true));
+      steps(m, () => `<strong translate="no">${esc(s.name)}</strong><span${asIs(s)}>${esc(fullAddress(s))}</span><small>${esc(T.tip)}</small>`, 34).on("click", () => select(s.id, true));
       markers.set(s.id, m); return m;
     }));
     if (!fit) return;

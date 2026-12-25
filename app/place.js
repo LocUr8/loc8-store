@@ -7,7 +7,7 @@
   // The pop-up of a store: its address with a link on every part, the new ward, links to more stores, directions. Taken from the store's own page.
   function info(name, url, m) {
     if (done[url]) return done[url];
-    const d = document.createElement("div"); d.className = "pop";
+    const d = document.createElement("div"); d.className = "pop"; d.translate = false;
     const h = document.createElement("h4"), a = document.createElement("a"); a.href = url; a.textContent = name; h.append(a); d.append(h);
     done[url] = d;
     fetch(url).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => {
@@ -25,7 +25,7 @@
   const here = document.querySelector(".facts dd strong");
   function brief(name, url) {
     const d = document.createElement("div"), b = document.createElement("strong"), a = cards.get(url) || (P.length === 1 && here ? here.textContent : ""), s = document.createElement("small");
-    b.textContent = name; d.append(b);
+    b.textContent = name; d.translate = false; d.append(b);
     if (a) { const p = document.createElement("span"); p.textContent = a; d.append(p); }
     s.textContent = "Bấm để xem thêm / Click for more"; d.append(s); return d;
   }
