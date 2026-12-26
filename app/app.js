@@ -193,7 +193,7 @@
   // Browser translators rewrite addresses ("123, Nguyễn Huệ" -> "123 Nguyen Hue Street"): keep those in Latin letters as they are
   const asIs = (s) => (/[\u0E00-\u0E7F\u3040-\u9FFF]/.test(s.address) ? "" : ' translate="no"');
   const popupHtml = (s) => `<div class="pop"><h4 translate="no">${nameHtml(s)}</h4><p${asIs(s)}>${addressHtml(s)}</p>
-    <p>${[hoursHtml(s), typeHtml(s)].filter(Boolean).join(" · ")}</p>${moreHtml(s)}
+    <p>${[hoursHtml(s), typeHtml(s), ...TAGS.filter((_, i) => s.tags & (1 << i))].filter(Boolean).join(" · ")}</p>${s.phone ? `<p>📞 <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${esc(s.phone)}</a></p>` : ""}${moreHtml(s)}
     <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
   function fitTo(points, pad = 0.1) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
   function applyFit() {
@@ -238,14 +238,13 @@
 
   // ---------- render ----------
   let current = [], turn = 0;
+  // The left panel stays simple: brand, name, address, today's hours, buttons. All links are in the full window on the map
   function card(s) {
-    const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s), tags = TAGS.filter((_, i) => s.tags & (1 << i));
+    const b = B[s.brand], open = isOpen(s), hrs = hoursLabel(s);
     return `<li class="store${s.id === state.activeId ? " active" : ""}" data-id="${s.id}" tabindex="0">
-      <div class="store-top">${hasPage(s) ? `<a class="brand-pill" href="${esc(PG.p[hasPage(s)[7]][0])}"` : "<span class=\"brand-pill\""} translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</${hasPage(s) ? "a" : "span"}>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
-      <h3 translate="no">${nameHtml(s)}</h3><p class="addr"${asIs(s)}>${addressHtml(s)}</p>
-      <div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>🕒 ${hoursHtml(s)}</span>` : ""}${s.phone ? `<span>📞 ${esc(s.phone)}</span>` : ""}</div>
-      ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>` : ""}
-      ${moreHtml(s)}
+      <div class="store-top"><span class="brand-pill" translate="no" style="background:${b.c};color:${b.ink}">${esc(b.n)}</span>${state.me ? `<span class="dist">${distLabel(s._d)}</span>` : ""}</div>
+      <h3 translate="no">${esc(s.name)}</h3><p class="addr"${asIs(s)}>${esc(fullAddress(s))}</p>
+      ${open !== null || hrs ? `<div class="meta">${open === null ? "" : `<span class="status ${open ? "open" : "closed"}">● ${open ? T.open : T.closed}</span>`}${hrs ? `<span>${esc(hrs)}</span>` : ""}</div>` : ""}
       <div class="store-actions"><a class="dir" href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir}</a>${s.phone ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${T.call}</a>` : ""}</div></li>`;
   }
   const isFar = () => state.me && current.length && current[0]._d > 100;

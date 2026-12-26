@@ -134,8 +134,6 @@ h1, h2, h3, h4, .results-head strong, .region span {
 .status.open { color: var(--open); }
 .status.closed { color: var(--closed); }
 .dist { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 700; }
-.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.tags span { font-size: 11px; background: #f1ece5; padding: 2px 8px; border-radius: 6px; color: var(--muted); }
 .store-actions { display: flex; gap: 8px; margin-top: 10px; }
 .store-actions a {
   font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 8px;
@@ -229,9 +227,9 @@ html:has(.flag-theme) { scroll-padding-top: calc(var(--head-h) + 10px); }
 @media (max-width: 860px) { .busy-flag .brandmark { gap: 6px; } .busy-flag .brandmark > div { padding: 2px 5px; } }
 
 /* Links to the pages of stores, streets and areas */
-.store h3 a, .store .addr a, .pop h4 a, .leaflet-popup-content .pop p a, .store .more a, .region a { color: #0b57d0; text-decoration: none; }
-.store .addr a, .leaflet-popup-content .pop p a { text-decoration: underline; text-underline-offset: 2px; }
-.store h3 a:hover, .pop h4 a:hover { text-decoration: underline; }
+.pop h4 a, .leaflet-popup-content .pop p a, .region a { color: #0b57d0; text-decoration: none; }
+.leaflet-popup-content .pop p a { text-decoration: underline; text-underline-offset: 2px; }
+.pop h4 a:hover { text-decoration: underline; }
 a.brand-pill, .leaflet-popup-content a.brand-pill { text-decoration: none; }
 .more { margin: 8px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
 .leaflet-popup-content .pop p.more { margin: 8px 0; }
