@@ -226,6 +226,10 @@ html:has(.flag-theme) { scroll-padding-top: calc(var(--head-h) + 10px); }
 .busy-flag .brandmark > div, .busy-flag .lang-note { background: rgba(255,255,255,var(--backing, .75)); border-radius: 8px; padding: 3px 9px; }
 @media (max-width: 860px) { .busy-flag .brandmark { gap: 6px; } .busy-flag .brandmark > div { padding: 2px 5px; } }
 
+/* Two-language countries: the English beside the local text in smaller italics (en.js) */
+.en { font-family: Roboto, Arial, sans-serif; font-variation-settings: normal; font-style: italic; font-weight: 400; font-size: max(11px, .86em); opacity: .82; }
+.btn .en, .store-actions .en, .mobile-toggle .en, .pop > a .en, .status .en { font-weight: 500; opacity: 1; }
+
 /* Links to the pages of stores, streets and areas */
 .pop h4 a, .leaflet-popup-content .pop p a, .region a { color: #0b57d0; text-decoration: none; }
 .leaflet-popup-content .pop p a { text-decoration: underline; text-underline-offset: 2px; }
