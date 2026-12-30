@@ -1,0 +1,61 @@
+/* Landing pages of provinces, wards, streets and stores */
+a.brandmark { color: inherit; text-decoration: none; }
+.brandmark p.bm { font: 700 24px/1.1 "Roboto Flex", Roboto, Arial, sans-serif; font-variation-settings: "opsz" 28, "wdth" 60; margin: 0; opacity: 1; }
+.place { max-width: 1800px; margin: 0 auto; padding: 18px 24px 32px; }
+.place h1 { font-size: 32px; line-height: 1.2; margin: 8px 0; }
+.place h2 { font-size: 22px; margin: 28px 0 10px; }
+.place small { font-weight: 400; color: var(--muted); }
+.place a { color: #0b57d0; }
+.place a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--accent-ink); }
+.place a.btn .en { margin-left: .3em; }
+.crumbs { font-size: 13px; color: var(--muted); line-height: 1.9; }
+.lead { margin: 0 0 14px; color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); }
+/* as large as the screen allows; the strip left free is where the page itself can be scrolled (the wheel zooms the map) */
+.place #map { height: max(360px, calc(100vh - var(--head-h) - 96px)); height: max(360px, calc(100svh - var(--head-h) - 96px)); border-radius: var(--radius); box-shadow: var(--shadow); background: #e9e4dc; z-index: 0; }
+.links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 16px; }
+.links li { padding: 5px 0; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.cards li { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; overflow-wrap: anywhere; }
+.cards .nm { display: block; font-weight: 600; margin-top: 8px; }
+.cards p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.cards .dist { float: right; font-size: 13px; color: var(--muted); }
+.facts { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 6px 16px; margin: 12px 0; }
+.facts div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.facts div:last-child { border: 0; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; }
+.areas { max-width: 1400px; margin: 0 auto; padding: 0 24px 16px; }
+.areas a { color: #0b57d0; }
+@media (max-width: 860px) {
+  .place { padding: 14px 12px 28px; }
+  .place #map { height: max(340px, 68vh); height: max(340px, 68svh); }
+}
+/* Area pages: a compact intro, so the map gets the rest of the first screen; everything else starts below it */
+.place:not(:has(.facts)) { padding-top: 8px; }
+.place:not(:has(.facts)) .crumbs { font-size: 12px; line-height: 1.5; }
+.place:not(:has(.facts)) h1 { font-size: 27px; line-height: 1.15; margin: 1px 0 2px; }
+.place:not(:has(.facts)) h1 small { font-size: .62em; }
+.place:not(:has(.facts)) .lead { font-size: 13px; line-height: 1.4; margin: 0 0 2px; }
+.place:not(:has(.facts)) .note { font-size: 12px; line-height: 1.4; margin: 0 0 8px; }
+.place:not(:has(.facts)) .lead:has(+ #map) { margin-bottom: 8px; }
+.place:not(:has(.facts)) #map + h2 { margin-top: 36px; }
+/* Store pages: the map shows straight away. Computer: details on the left, map on the right. Phone: map under the title, details below it */
+.place:has(.facts) { display: grid; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 18px; padding-top: 8px; }
+.place:has(.facts) > * { grid-column: 1 / -1; min-width: 0; }
+.place:has(.facts) .crumbs { font-size: 12px; line-height: 1.5; }
+.place:has(.facts) > .brand-pill { justify-self: start; margin-top: 4px; }
+.place:has(.facts) h1 { font-size: 27px; line-height: 1.15; margin: 4px 0 8px; }
+.place > .facts { grid-column: 1; margin: 0; }
+.place > .facts div { padding: 7px 0; }
+.place > .facts + p { grid-column: 1; margin: 12px 0 0; }
+.place:has(.facts) > .facts ~ #map { grid-column: 2; grid-row: 4 / span 2; }
+@media (max-width: 860px) {
+  .place:has(.facts) { display: flex; flex-direction: column; }
+  .place:has(.facts) > * { order: 5; }
+  .place:has(.facts) > .crumbs, .place:has(.facts) > .brand-pill, .place:has(.facts) > h1 { order: 1; }
+  .place:has(.facts) > .brand-pill { align-self: flex-start; }
+  .place:has(.facts) > .facts ~ #map { order: 2; flex: none; height: max(280px, 50vh); height: max(280px, 50svh); }
+  .place > .facts + p { order: 3; margin: 12px 0; }
+  .place > .facts { order: 4; }
+}
