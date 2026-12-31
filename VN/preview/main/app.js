@@ -140,10 +140,15 @@
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
-  const LOGO = cfg.logos || [];
+  const LOGO = cfg.logos === 1 ? BK : cfg.logos || [];
+  const logoVar = (id) => cfg.icons ? ` style="--logo:url(${cfg.icons}${id}.png)"` : "";
   const clusters = L.markerClusterGroup({ iconCreateFunction: (c) => {
-    const n = c.getChildCount(), one = LOGO.length && c.getAllChildMarkers().every((m) => m.brand === LOGO[0]), d = one ? 40 : n < 10 ? 32 : n < 100 ? 37 : n < 1000 ? 42 : 48;
-    return L.divIcon({ className: "", iconSize: [d, d], html: one ? `<div class="logo-pin"><b>${n}</b></div>` : `<div class="grp">${num(n)}</div>` });
+    const n = c.getChildCount(); // a group of one single brand shows its logo; large mixed groups are not looked through
+    let one = state.brand;
+    if (!one && n <= 50) { const k = c.getAllChildMarkers(); one = k.every((m) => m.brand === k[0].brand) ? k[0].brand : ""; }
+    if (!LOGO.includes(one)) one = "";
+    const d = one ? 40 : n < 10 ? 32 : n < 100 ? 37 : n < 1000 ? 42 : 48;
+    return L.divIcon({ className: "", iconSize: [d, d], html: one ? `<div class="logo-pin"${logoVar(one)}><b>${num(n)}</b></div>` : `<div class="grp">${num(n)}</div>` });
   }, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: false, showCoverageOnHover: false, animate: false }).addTo(map);
   const bubbles = L.layerGroup().addTo(map);
   const markers = new Map();
@@ -151,7 +156,7 @@
 
   function pinIcon(s, active) {
     const b = B[s.brand];
-    if (LOGO.includes(s.brand)) { const d = active ? 42 : 34; return L.divIcon({ className: "", html: `<div class="logo-pin${active ? " active" : ""}"></div>`, iconSize: [d, d], iconAnchor: [d / 2, d], popupAnchor: [0, -30] }); }
+    if (LOGO.includes(s.brand)) { const d = active ? 42 : 34; return L.divIcon({ className: "", html: `<div class="logo-pin${active ? " active" : ""}"${logoVar(s.brand)}></div>`, iconSize: [d, d], iconAnchor: [d / 2, d], popupAnchor: [0, -30] }); }
     return L.divIcon({
       className: "", html: `<div class="pin${active ? " active" : ""}" style="background:${b.c}"><b style="color:${b.ink}">${esc(b.n.charAt(0))}</b></div>`,
       iconSize: active ? [36, 36] : [28, 28], iconAnchor: active ? [18, 36] : [14, 28], popupAnchor: [0, -30]
