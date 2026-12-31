@@ -170,11 +170,16 @@
     const text = fullAddress(s), links = PG && PG.x[s.id - 1];
     if (!links) return esc(text);
     const low = text.toLowerCase(), hits = [], rest = [], now = [];
+    const flat = (t) => [...t.normalize("NFC")].map((ch) => { const f = fold(ch); return f.length === ch.length ? f : ch; }).join(""); // same length, no accents: "Xuân Thuỷ" and "Xuân Thủy" are one street
     [0, 3, 4, 5, 2, 1].forEach((k) => { // street, former ward, district and province, city; then the new ward
       const i = links[k];
       if (!(i >= 0)) return;
       const [url, name] = PG.p[i], short = name.split(", ")[0];
       let at = -1;
+      if (k === 0 && text === text.normalize("NFC") && low.indexOf(short.toLowerCase()) < 0) { // the street, written with other accents or without "Đường"
+        const f = flat(text), w = [short, short.replace(/^Đường /, "")].map(flat).find((x) => new RegExp("(?<![\\p{L}\\d])" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d])", "u").test(f));
+        if (w) { const p = f.search(new RegExp("(?<![\\p{L}\\d])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d])", "u")); hits.push({ a: p, b: p + w.length, url }); return; }
+      }
       for (const w of k === 1 ? [] : [short, short.replace(/^(Phường|Xã|Quận|Huyện|Thị xã|Thị trấn|Thành phố) (?=\D)/, "")]) {
         for (let p = k ? low.lastIndexOf(w.toLowerCase()) : low.indexOf(w.toLowerCase()); p >= 0 && at < 0; p = k ? (p ? low.lastIndexOf(w.toLowerCase(), p - 1) : -1) : low.indexOf(w.toLowerCase(), p + 1)) // the street from the front, areas from the end ("Hà Nội Centre, …, Hà Nội")
           if (!/[\p{L}\d]/u.test(text[p - 1] || " ") && !/[\p{L}\d]/u.test(text[p + w.length] || " ") && !hits.some((h) => p < h.b && p + w.length > h.a)) { at = p; const pre = k === 3 && text.slice(0, p).match(/(?:^|\s)((?:Phường|Xã|Thị trấn) )$/); hits.push({ a: p - (pre ? pre[1].length : 0), b: p + w.length, url }); }

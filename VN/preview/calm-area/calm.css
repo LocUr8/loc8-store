@@ -6,3 +6,6 @@
 .leaflet-popup-content .pop p.more { margin: 8px 0; padding-top: 7px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.75; }
 .leaflet-popup-content .pop > a { text-decoration: none; }
 .leaflet-popup-content .pop > a:hover { text-decoration: underline; }
+/* Directions: red and bold as on the main map page (user, 1 Jan 2027) */
+.leaflet-popup-content .pop p a[href*="google.com/maps/dir"], .leaflet-popup-content .pop p a[href*="google.com/maps/dir"]:is(:hover, :focus-visible, :active) { color: var(--accent); font-weight: 600; text-decoration: none; }
+.leaflet-popup-content .pop p a[href*="google.com/maps/dir"]:is(:hover, :focus-visible, :active) { text-decoration: underline solid currentColor 1px; }
