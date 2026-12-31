@@ -140,7 +140,7 @@
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
-  const LOGO = cfg.logos === 1 ? BK : cfg.logos || [];
+  const NOLOGO = cfg.noLogo || [], LOGO = cfg.logos === 1 ? BK.filter((b) => !NOLOGO.includes(b)) : cfg.logos || []; // without a logo: the letter pin
   const logoVar = (id) => cfg.icons ? ` style="--logo:url(${cfg.icons}${id}.png)"` : "";
   const clusters = L.markerClusterGroup({ iconCreateFunction: (c) => {
     const n = c.getChildCount(); // a group of one single brand shows its logo; large mixed groups are not looked through
@@ -244,7 +244,7 @@
     $("#citySelect").disabled = state.region < 0;
     $("#brandSelect").value = state.brand;
     $("#brandChips").innerHTML = `<button type="button" class="chip${state.brand ? "" : " active"}" data-brand="">${T.all} <small>${num(idx.total)}</small></button>` +
-      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}">${cfg.icons ? `<span class="sw logo" style="background-image:url(${cfg.icons}${b.id}.png)!important"></span>` : `<span class="sw${LOGO.includes(b.id) ? " logo" : ""}" style="background:${b.c}"></span>`}<span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
+      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}">${cfg.icons && !NOLOGO.includes(b.id) ? `<span class="sw logo" style="background-image:url(${cfg.icons}${b.id}.png)!important"></span>` : `<span class="sw${LOGO.includes(b.id) ? " logo" : ""}" style="background:${b.c}"></span>`}<span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
     const bar = $("#brandChips"), on = bar.querySelector(".chip.active"); // the chosen brand stays in sight in the sliding row
     if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
   }
@@ -273,7 +273,7 @@
     $("#loadMore").hidden = true;
     regs.forEach((x) => {
       const d = Math.round(26 + 6 * Math.log10(x.n));
-      L.marker([x.r.lat, x.r.lng], { title: `${x.r.n}: ${num(x.n)}`, icon: L.divIcon({ className: "", html: `<div class="bubble" style="width:${d}px;height:${d}px">${x.n > 999 ? (x.n / 1000).toFixed(1) + "k" : x.n}</div>`, iconSize: [d, d] }) })
+      L.marker([x.r.lat, x.r.lng], { title: `${x.r.n}: ${num(x.n)}`, icon: LOGO.includes(state.brand) ? L.divIcon({ className: "", html: `<div class="logo-pin"${logoVar(state.brand)}><b>${num(x.n)}</b></div>`, iconSize: [40, 40] }) : L.divIcon({ className: "", html: `<div class="bubble" style="width:${d}px;height:${d}px">${x.n > 999 ? (x.n / 1000).toFixed(1) + "k" : x.n}</div>`, iconSize: [d, d] }) })
         .on("click", () => update({ region: x.i, city: "" })).addTo(bubbles);
     });
     if (fit) fitTo([[bs, bw], [bn, be]], 0);
