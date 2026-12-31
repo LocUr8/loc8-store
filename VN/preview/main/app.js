@@ -239,7 +239,7 @@
     $("#citySelect").disabled = state.region < 0;
     $("#brandSelect").value = state.brand;
     $("#brandChips").innerHTML = `<button type="button" class="chip${state.brand ? "" : " active"}" data-brand="">${T.all} <small>${num(idx.total)}</small></button>` +
-      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}"><span class="sw${LOGO.includes(b.id) ? " logo" : ""}" style="background:${b.c}"></span><span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
+      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}">${cfg.icons ? `<span class="sw logo" style="background-image:url(${cfg.icons}${b.id}.png)!important"></span>` : `<span class="sw${LOGO.includes(b.id) ? " logo" : ""}" style="background:${b.c}"></span>`}<span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
     const bar = $("#brandChips"), on = bar.querySelector(".chip.active"); // the chosen brand stays in sight in the sliding row
     if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
   }

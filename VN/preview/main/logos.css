@@ -1,0 +1,3 @@
+/* TEST 5 (31 Dec 2026): a real logo for every brand on the brand row, with a thin ring */
+.brandbar .chip .sw.logo { width: 22px; height: 22px; margin: -4px 0 -4px -3px; background-size: cover !important; background-position: center !important; box-shadow: 0 0 0 1px var(--line); }
+.brandbar .chip.active .sw.logo { box-shadow: 0 0 0 1px #fff; }
