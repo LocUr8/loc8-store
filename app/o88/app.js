@@ -140,23 +140,13 @@
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
-  const NOLOGO = cfg.noLogo || [], LOGO = cfg.logos === 1 ? BK.filter((b) => !NOLOGO.includes(b)) : cfg.logos || []; // without a logo: the letter pin
-  const logoVar = (id) => cfg.icons ? ` style="--logo:url(${cfg.icons}${id}.png)"` : "";
-  const clusters = L.markerClusterGroup({ iconCreateFunction: (c) => {
-    const n = c.getChildCount(); // a group of one single brand shows its logo; large mixed groups are not looked through
-    let one = state.brand;
-    if (!one && n <= 50) { const k = c.getAllChildMarkers(); one = k.every((m) => m.brand === k[0].brand) ? k[0].brand : ""; }
-    if (!LOGO.includes(one)) one = "";
-    const d = one ? 40 : n < 10 ? 32 : n < 100 ? 37 : n < 1000 ? 42 : 48;
-    return L.divIcon({ className: "", iconSize: [d, d], html: one ? `<div class="logo-pin"${logoVar(one)}><b>${num(n)}</b></div>` : `<div class="grp">${num(n)}</div>` });
-  }, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: false, showCoverageOnHover: false, animate: false }).addTo(map);
+  const clusters = L.markerClusterGroup({ disableClusteringAtZoom: 16, spiderfyOnMaxZoom: false, showCoverageOnHover: false, animate: false }).addTo(map);
   const bubbles = L.layerGroup().addTo(map);
   const markers = new Map();
   let pendingFit = null, meMarker = null;
 
   function pinIcon(s, active) {
     const b = B[s.brand];
-    if (LOGO.includes(s.brand)) { const d = active ? 42 : 34; return L.divIcon({ className: "", html: `<div class="logo-pin${active ? " active" : ""}"${logoVar(s.brand)}></div>`, iconSize: [d, d], iconAnchor: [d / 2, d], popupAnchor: [0, -30] }); }
     return L.divIcon({
       className: "", html: `<div class="pin${active ? " active" : ""}" style="background:${b.c}"><b style="color:${b.ink}">${esc(b.n.charAt(0))}</b></div>`,
       iconSize: active ? [36, 36] : [28, 28], iconAnchor: active ? [18, 36] : [14, 28], popupAnchor: [0, -30]
@@ -205,12 +195,11 @@
   const popupHtml = (s) => `<div class="pop"><h4 translate="no">${nameHtml(s)}</h4><p${asIs(s)}>${addressHtml(s)}</p>
     <p>${[hoursHtml(s), typeHtml(s), ...TAGS.filter((_, i) => s.tags & (1 << i))].filter(Boolean).join(" · ")}</p>${s.phone ? `<p>📞 <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ""))}">${esc(s.phone)}</a></p>` : ""}${moreHtml(s)}
     <a href="${directionsUrl(s)}" target="_blank" rel="noopener">${T.dir} →</a></div>`;
-  function fitTo(points, pad = 0.05) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
+  function fitTo(points, pad = 0.1) { if (points.length) { pendingFit = L.latLngBounds(points).pad(pad); applyFit(); } }
   function applyFit() {
     if (!pendingFit || !$("#map").offsetWidth) return; // the map is hidden on phones until shown
     map.invalidateSize({ animate: false });
-    map.options.zoomSnap = 0.25; // closer in: not rounded down to a whole zoom step
-    map.fitBounds(pendingFit, { maxZoom: 15, animate: false }); map.options.zoomSnap = 1;
+    map.fitBounds(pendingFit, { maxZoom: 15, animate: false });
     pendingFit = null;
   }
 
@@ -244,9 +233,7 @@
     $("#citySelect").disabled = state.region < 0;
     $("#brandSelect").value = state.brand;
     $("#brandChips").innerHTML = `<button type="button" class="chip${state.brand ? "" : " active"}" data-brand="">${T.all} <small>${num(idx.total)}</small></button>` +
-      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}">${cfg.icons && !NOLOGO.includes(b.id) ? `<span class="sw logo" style="background-image:url(${cfg.icons}${b.id}.png)!important"></span>` : `<span class="sw${LOGO.includes(b.id) ? " logo" : ""}" style="background:${b.c}"></span>`}<span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
-    const bar = $("#brandChips"), on = bar.querySelector(".chip.active"); // the chosen brand stays in sight in the sliding row
-    if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+      idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}"><span class="sw" style="background:${b.c}"></span><span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
   }
 
   // ---------- render ----------
@@ -273,7 +260,7 @@
     $("#loadMore").hidden = true;
     regs.forEach((x) => {
       const d = Math.round(26 + 6 * Math.log10(x.n));
-      L.marker([x.r.lat, x.r.lng], { title: `${x.r.n}: ${num(x.n)}`, icon: LOGO.includes(state.brand) ? L.divIcon({ className: "", html: `<div class="logo-pin"${logoVar(state.brand)}><b>${num(x.n)}</b></div>`, iconSize: [40, 40] }) : L.divIcon({ className: "", html: `<div class="bubble" style="width:${d}px;height:${d}px">${x.n > 999 ? (x.n / 1000).toFixed(1) + "k" : x.n}</div>`, iconSize: [d, d] }) })
+      L.marker([x.r.lat, x.r.lng], { title: `${x.r.n}: ${num(x.n)}`, icon: L.divIcon({ className: "", html: `<div class="bubble" style="width:${d}px;height:${d}px">${x.n > 999 ? (x.n / 1000).toFixed(1) + "k" : x.n}</div>`, iconSize: [d, d] }) })
         .on("click", () => update({ region: x.i, city: "" })).addTo(bubbles);
     });
     if (fit) fitTo([[bs, bw], [bn, be]], 0);
@@ -293,7 +280,7 @@
     clusters.addLayers(current.map((s) => {
       const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), alt: s.name }).bindPopup(() => popupHtml(s));
       steps(m, () => `<strong translate="no">${esc(s.name)}</strong><span${asIs(s)}>${esc(fullAddress(s))}</span><small>${esc(T.tip)}</small>`, 34).on("click", () => select(s.id, true));
-      m.brand = s.brand; markers.set(s.id, m); return m;
+      markers.set(s.id, m); return m;
     }));
     if (!fit) return;
     if (state.me && state.region < 0 && current.length && !isFar()) fitTo(current.slice(0, 5).map((s) => [s.lat, s.lng]).concat([[state.me.lat, state.me.lng]]), 0.2);
@@ -391,26 +378,7 @@
   // Links such as ?brand=kfc&region=Texas open with that filter
   $("#dataNote").textContent = `${num(idx.total)} ${T.stores} · ${idx.date}`;
   const q = new URLSearchParams(location.search), rq = fold(q.get("region") || "");
-  const fb = $("#filterBtn"), fp = $(".filters");
-  fb.addEventListener("click", () => fb.setAttribute("aria-expanded", String(fp.classList.toggle("open"))));
-  const frame = $(".brandbar"); // brand row in its own frame: arrows, mouse wheel, finger
-  if (frame) {
-    const row = $("#brandChips"), [back, next] = frame.querySelectorAll(".bar-btn");
-    const edges = () => {
-      const x = row.scrollLeft, end = row.scrollWidth - row.clientWidth;
-      frame.classList.toggle("slides", end > 1); frame.classList.toggle("more-l", x > 1); frame.classList.toggle("more-r", x < end - 1);
-      back.disabled = x <= 1; next.disabled = x >= end - 1;
-    };
-    const go = (d) => row.scrollBy({ left: d * row.clientWidth * 0.7, behavior: "smooth" });
-    back.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
-    row.addEventListener("scroll", edges, { passive: true });
-    row.addEventListener("wheel", (e) => { // at either end the wheel moves the page again
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || (e.deltaY < 0 ? back : next).disabled) return;
-      e.preventDefault(); row.scrollLeft += e.deltaMode ? e.deltaY * 30 : e.deltaY;
-    }, { passive: false });
-    new ResizeObserver(edges).observe(row); new MutationObserver(edges).observe(row, { childList: true }); edges();
-  }
-  setView(matchMedia("(max-width: 860px)").matches ? "map" : "list"); // phones open on the map
+  setView("list");
   await update({ brand: B[q.get("brand")] ? q.get("brand") : "", region: rq ? idx.regions.findIndex((r) => fold(r.n).replace(/^tp\.? /, "") === rq.replace(/^tp\.? /, "")) : -1 });
   cfg.keep = () => state.me ? null : { brand: state.brand, region: state.region >= 0 ? idx.regions[state.region].n : "", city: state.city, q: $("#searchInput").value, openNow: state.openNow };
   try { // after fresh.js loaded a new version: back to what the visitor was looking at

@@ -1,8 +1,0 @@
-/* TEST 3 (31 Dec 2026): calm pop-up. Links in the grey of the text with a fine dotted line; blue only under the mouse or finger. The store name stays the one blue link */
-.leaflet-popup-content { font-family: Roboto, var(--local-font, "Noto Sans"), Arial, sans-serif; }
-.leaflet-popup-content .pop p { line-height: 1.55; }
-.leaflet-popup-content .pop p a { color: inherit; font-weight: 400; text-decoration: underline dotted #b5aaa0 1px; text-underline-offset: 3px; }
-.leaflet-popup-content .pop p a:is(:hover, :focus-visible, :active) { color: #0b57d0; text-decoration: underline solid currentColor 1px; }
-.leaflet-popup-content .pop p.more { margin: 8px 0; padding-top: 7px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.75; }
-.leaflet-popup-content .pop > a { text-decoration: none; }
-.leaflet-popup-content .pop > a:hover { text-decoration: underline; }
