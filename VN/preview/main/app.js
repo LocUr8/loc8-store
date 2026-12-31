@@ -388,6 +388,23 @@
   const q = new URLSearchParams(location.search), rq = fold(q.get("region") || "");
   const fb = $("#filterBtn"), fp = $(".filters");
   fb.addEventListener("click", () => fb.setAttribute("aria-expanded", String(fp.classList.toggle("open"))));
+  const frame = $(".brandbar"); // brand row in its own frame: arrows, mouse wheel, finger
+  if (frame) {
+    const row = $("#brandChips"), [back, next] = frame.querySelectorAll(".bar-btn");
+    const edges = () => {
+      const x = row.scrollLeft, end = row.scrollWidth - row.clientWidth;
+      frame.classList.toggle("slides", end > 1); frame.classList.toggle("more-l", x > 1); frame.classList.toggle("more-r", x < end - 1);
+      back.disabled = x <= 1; next.disabled = x >= end - 1;
+    };
+    const go = (d) => row.scrollBy({ left: d * row.clientWidth * 0.7, behavior: "smooth" });
+    back.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+    row.addEventListener("scroll", edges, { passive: true });
+    row.addEventListener("wheel", (e) => { // at either end the wheel moves the page again
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || (e.deltaY < 0 ? back : next).disabled) return;
+      e.preventDefault(); row.scrollLeft += e.deltaMode ? e.deltaY * 30 : e.deltaY;
+    }, { passive: false });
+    new ResizeObserver(edges).observe(row); new MutationObserver(edges).observe(row, { childList: true }); edges();
+  }
   setView(matchMedia("(max-width: 860px)").matches ? "map" : "list"); // phones open on the map
   await update({ brand: B[q.get("brand")] ? q.get("brand") : "", region: rq ? idx.regions.findIndex((r) => fold(r.n).replace(/^tp\.? /, "") === rq.replace(/^tp\.? /, "")) : -1 });
   cfg.keep = () => state.me ? null : { brand: state.brand, region: state.region >= 0 ? idx.regions[state.region].n : "", city: state.city, q: $("#searchInput").value, openNow: state.openNow };
