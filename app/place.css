@@ -59,3 +59,14 @@ a.brandmark { color: inherit; text-decoration: none; }
   .place > .facts + p { order: 3; margin: 12px 0; }
   .place > .facts { order: 4; }
 }
+/* Calm pop-up (approved 1 Jan 2027): links in the grey of the text with a fine dotted line, blue only under the mouse or finger; the store name stays blue, Directions red */
+.leaflet-popup-content { font-family: Roboto, var(--local-font, "Noto Sans"), Arial, sans-serif; }
+.leaflet-popup-content .pop p { line-height: 1.55; }
+.leaflet-popup-content .pop p a { color: inherit; font-weight: 400; text-decoration: underline dotted #b5aaa0 1px; text-underline-offset: 3px; }
+.leaflet-popup-content .pop p a:is(:hover, :focus-visible, :active) { color: #0b57d0; text-decoration: underline solid currentColor 1px; }
+.leaflet-popup-content .pop p.more { margin: 8px 0; padding-top: 7px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.75; }
+.leaflet-popup-content .pop > a { text-decoration: none; }
+.leaflet-popup-content .pop > a:hover { text-decoration: underline; }
+/* Directions: red and bold as on the main map page (user, 1 Jan 2027) */
+.leaflet-popup-content .pop p a[href*="google.com/maps/dir"], .leaflet-popup-content .pop p a[href*="google.com/maps/dir"]:is(:hover, :focus-visible, :active) { color: var(--accent); font-weight: 600; text-decoration: none; }
+.leaflet-popup-content .pop p a[href*="google.com/maps/dir"]:is(:hover, :focus-visible, :active) { text-decoration: underline solid currentColor 1px; }

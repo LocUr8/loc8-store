@@ -29,7 +29,15 @@
     if (a) { const p = document.createElement("span"); p.textContent = a; d.append(p); }
     s.textContent = "Bấm để xem thêm / Click for more"; d.append(s); return d;
   }
+  // Computer, map near the top: it fills exactly the rest of the screen, so every pin shows without scrolling. Otherwise the size in place.css.
+  const fit = () => {
+    el.style.height = "";
+    const top = el.getBoundingClientRect().top + scrollY;
+    if (innerWidth > 860 && top < innerHeight * .45) el.style.height = Math.max(420, innerHeight - top - 20) + "px";
+  };
+  fit(); addEventListener("resize", fit);
   const map = L.map(el, { preferCanvas: true }), steps = twoStep(map);
+  if (document.fonts) document.fonts.ready.then(() => { fit(); map.invalidateSize(); }); // the title may take fewer lines once its font is there
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
   for (const [lat, lng, color, name, url] of P) {
     const m = L.circleMarker([lat, lng], { radius: 8, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 }).addTo(map);
