@@ -248,6 +248,9 @@
     $("#citySelect").innerHTML = options(T.allCities, cities.map((c) => [c, c]), state.city);
     $("#citySelect").disabled = state.region < 0;
     $("#brandSelect").value = state.brand;
+    const on3 = !!state.brand + (state.region >= 0) + !!state.city, fbtn = $("#filterBtn"); // phone: how many of the three lists are in use while they are folded away
+    if (on3) fbtn.dataset.on = on3; else delete fbtn.dataset.on;
+    fbtn.setAttribute("aria-label", fbtn.textContent.trim() + (on3 ? ` (${on3})` : ""));
     $("#brandChips").innerHTML = `<button type="button" class="chip${state.brand ? "" : " active"}" data-brand="">${T.all} <small>${num(idx.total)}</small></button>` +
       idx.brands.map((b) => `<button type="button" class="chip${state.brand === b.id ? " active" : ""}" data-brand="${b.id}">${cfg.icons && !NOLOGO.includes(b.id) ? `<span class="sw logo" style="background-image:url(${cfg.icons}${b.id}.png)!important"></span>` : `<span class="sw${LOGO.includes(b.id) ? " logo" : ""}" style="background:${b.c}"></span>`}<span translate="no">${esc(b.n)}</span> <small>${num(b.x)}</small></button>`).join("");
     const bar = $("#brandChips"), on = bar.querySelector(".chip.active"); // the chosen brand stays in sight in the sliding row
