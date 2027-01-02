@@ -318,7 +318,7 @@
       if (at >= state.shown && at < 400) { state.shown = at + 5; renderList(); }
     } else {
       pendingFit = null;
-      if (matchMedia("(max-width: 860px)").matches) setView("map");
+      if (phone()) { setView("map"); frameIt("map"); }
       map.setView([s.lat, s.lng], 17, { animate: false });
       if (m) m.openPopup();
     }
@@ -329,6 +329,14 @@
     $(".locator").dataset.view = v;
     document.querySelectorAll(".mobile-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
     if (v === "map") { map.invalidateSize({ animate: false }); applyFit(); }
+  }
+  // Phone: the list fills the screen between the top bar and the List / Map buttons; the map goes back to the first screen, under the search box and brands
+  const phone = () => matchMedia("(max-width: 860px)").matches;
+  function frameIt(v) {
+    if (!phone()) return;
+    if (v === "list") return $(".locator").scrollIntoView({ behavior: "smooth" });
+    if ($(".filters").classList.contains("open")) $("#filterBtn").click(); // fold the lists away; the number on the button shows what is still on
+    scrollTo({ top: 0, behavior: "smooth" });
   }
   function update(changes, fit) {
     Object.assign(state, changes, { shown: PAGE_SIZE, activeId: null });
@@ -343,7 +351,7 @@
   $("#citySelect").addEventListener("change", (e) => update({ city: e.target.value }));
   // Search runs on the button or Enter; clearing the box shows everything again
   function showResults() {
-    if (matchMedia("(max-width: 860px)").matches) { $("#searchInput").blur(); setView("list"); $(".locator").scrollIntoView({ behavior: "smooth" }); }
+    if (phone()) { $("#searchInput").blur(); setView("list"); frameIt("list"); }
   }
   function search() {
     showResults();
@@ -394,7 +402,7 @@
   }
   $("#storeList").addEventListener("click", pick);
   $("#storeList").addEventListener("keydown", (e) => { if (e.key === "Enter") pick(e); });
-  document.querySelectorAll(".mobile-toggle button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+  document.querySelectorAll(".mobile-toggle button").forEach((b) => b.addEventListener("click", () => { setView(b.dataset.view); frameIt(b.dataset.view); }));
 
   // Links such as ?brand=kfc&region=Texas open with that filter
   $("#dataNote").textContent = `${num(idx.total)} ${T.stores} · ${idx.date}`;

@@ -61,3 +61,9 @@
 #filterBtn { position: relative; }
 #filterBtn[data-on] { border-color: var(--accent); }
 #filterBtn[data-on]::after { content: attr(data-on); position: absolute; top: -8px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--accent); color: #fff; font: 700 12px/20px Roboto, Arial, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+
+/* Phone: the store list reaches down to the List / Map buttons, 12 px clear at the top and at the bottom (approved 1 Jan 2027) */
+@media (max-width: 860px) {
+  .locator { scroll-margin-top: -4px; }
+  .locator[data-view="list"] { height: calc(100vh - 148px); height: calc(100dvh - 148px); }
+}
