@@ -39,11 +39,10 @@
 .topbar .lang-note { pointer-events: none; } /* the store count: a click goes through to the bar */
 .topbar a.brandmark:focus-visible { outline: none; }
 .topbar a.brandmark:focus-visible::after { outline: 3px solid #0b57d0; outline-offset: -3px; }
-/* 2. Circles with a number: see-through, so the place names beneath can be read; the number itself stays solid */
-.grp, .flag-theme .bubble { background: color-mix(in srgb, var(--accent) 28%, transparent); color: #1d1512; border: 1.5px solid var(--accent); box-shadow: none; opacity: 1; font-weight: 800; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 1px #fff; }
-.logo-pin:has(b) { background: none; border-color: transparent; box-shadow: none; }
-.logo-pin:has(b)::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: #fff var(--logo) center / cover no-repeat; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); opacity: .5; }
-.logo-pin b { background: rgba(255, 255, 255, .5); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+/* 2. Circles with a number: the original colours, smaller, and moved clear of the place names (app.js) */
+.grp, .flag-theme .bubble { position: relative; font-size: 11px; letter-spacing: -.2px; border: 1.5px solid #fff; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent), 0 1px 4px rgba(0, 0, 0, .35); }
+.grp::after, .bubble::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* small to look at, still easy to tap */
+.logo-pin b { min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; }
 </style>
 </head>
 <body class="flag-theme">
@@ -94,6 +93,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="/app/label.js?v=202701012001"></script>
-<script src="/app/app.js?v=202701012001"></script>
+<script src="app.js?t=5"></script>
 </body>
 </html>
