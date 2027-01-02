@@ -142,26 +142,67 @@
   }).addTo(map);
   const NOLOGO = cfg.noLogo || [], LOGO = cfg.logos === 1 ? BK.filter((b) => !NOLOGO.includes(b)) : cfg.logos || []; // without a logo: the letter pin
   const logoVar = (id) => cfg.icons ? ` style="--logo:url(${cfg.icons}${id}.png)"` : "";
+  // One standard logo size for each zoom level: small over a whole country, larger among the streets
+  const logoSize = (z) => z <= 8 ? 22 : z <= 11 ? 24 : z <= 14 ? 26 : z <= 16 ? 28 : z === 17 ? 31 : 34;
   const clusters = L.markerClusterGroup({ iconCreateFunction: (c) => {
     const n = c.getChildCount(); // a group of one single brand shows its logo; large mixed groups are not looked through
     let one = state.brand;
     if (!one && n <= 50) { const k = c.getAllChildMarkers(); one = k.every((m) => m.brand === k[0].brand) ? k[0].brand : ""; }
     if (!LOGO.includes(one)) one = "";
-    const d = one ? 28 : n < 10 ? 20 : n < 100 ? 24 : n < 1000 ? 28 : 34;
+    const d = one ? logoSize(c._zoom) : n < 10 ? 20 : n < 100 ? 24 : n < 1000 ? 28 : 34;
     return L.divIcon({ className: "", iconSize: [d, d], html: one ? `<div class="logo-pin"${logoVar(one)}><b>${num(n)}</b></div>` : `<div class="grp">${num(n)}</div>` });
   }, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: false, showCoverageOnHover: false, animate: false }).addTo(map);
   const bubbles = L.layerGroup().addTo(map);
   // Circles with a number step aside to the nearest spot without writing. The map is a picture, so its dark letters are found by looking at it; circles also keep clear of each other and of the pins.
   const SPOTS = [[0, 0]]; // directions, nearest first; straight down is preferred
   for (const r of [1, 1.5, 2, 2.6]) for (let i = 0; i < 12; i++) SPOTS.push([r * Math.sin(i * Math.PI / 6), r * Math.cos(i * Math.PI / 6)]);
-  let tidyT = 0;
+  // Stores in the same building lie on top of each other: each logo after the first moves to a free spot beside it, with a fine line to the store's true place
+  const ASIDE = [];
+  for (const r of [37, 46, 58, 72, 90, 110]) for (let i = 0; i < 16; i++) ASIDE.push([r * Math.sin(i * Math.PI / 8), -r * Math.cos(i * Math.PI / 8), r]);
+  function movePin(m, off) { // off: how far from the true place, or null
+    const el = m._icon, o = m.options.icon.options; if (!el) return;
+    const on = m.sid === state.activeId, [dx, dy] = m.moved = off || [0, 0], logo = el.firstElementChild.matches(".logo-pin");
+    if (!off) m.moved = null;
+    const d = logo ? logoSize(map.getZoom()) + (on ? 6 : 0) : o.iconSize[0];
+    if (logo) { el.style.width = el.style.height = `${d}px`; o.iconSize = [d, d]; o.iconAnchor = [d / 2, d]; }
+    el.style.marginLeft = `${dx - d / 2}px`; el.style.marginTop = `${dy - o.iconAnchor[1]}px`; o.popupAnchor = [dx, dy - d + 4];
+    let line = el.querySelector(".lead"); if (line) line.remove();
+    if (off) {
+      const x = d / 2 - dx, y = o.iconAnchor[1] - dy; line = document.createElement("i"); line.className = "lead";
+      line.style.cssText = `left:${x}px;top:${y}px;width:${Math.hypot(d / 2 - x, d / 2 - y)}px;transform:rotate(${Math.atan2(d / 2 - y, d / 2 - x)}rad)`; el.append(line);
+    }
+    if (m.isPopupOpen()) m.getPopup().update();
+  }
+  function spread(pins, placed, ink, W, H) {
+    const z = map.getZoom(), R = logoSize(z) / 2;
+    pins = pins.filter((p) => p.x > -80 && p.y > -80 && p.x < W + 80 && p.y < H + 80).sort((a, b) => a.m.sid - b.m.sid);
+    const free = [];
+    for (const p of pins) { // those settled at this zoom stay where they are while the map is moved
+      if (p.m.zoomed === z) { const [dx, dy] = p.m.moved || [0, 0]; placed.push([p.x + dx, p.y + dy, R]); } else free.push(p);
+    }
+    const wait = [];
+    for (const p of free) { if (placed.some(([x, y, r]) => Math.hypot(x - p.x, y - p.y) < r + R - 4)) wait.push(p); else { placed.push([p.x, p.y, R]); p.m.zoomed = z; movePin(p.m, null); } }
+    for (const p of wait) {
+      let best = null;
+      for (const [ax, ay, k] of ASIDE) {
+        const q = R / 17, dx = ax * q, dy = ay * q, far = k * q;
+        const x = p.x + dx, y = p.y + dy;
+        let cost = ink(x, y, R) * .25 + far * .8 + (x < R || y < R || x > W - R || y > H - R ? 30 : 0);
+        for (const [ox, oy, or] of placed) { const over = R + or + 2 - Math.hypot(x - ox, y - oy); if (over > 0) cost += 30 + over * 8; }
+        if (!best || cost < best[0]) best = [cost, dx, dy, x, y];
+      }
+      placed.push([best[3], best[4], R]); p.m.zoomed = z; movePin(p.m, [best[1], best[2]]);
+    }
+  }
+  let tidyT = 0, movedAt = Date.now();
   const tidySoon = () => { clearTimeout(tidyT); tidyT = setTimeout(tidy, 80); };
   function tidy() {
     const box = map.getContainer().getBoundingClientRect(), W = Math.round(box.width), H = Math.round(box.height);
-    if (!W || !H || tiles.isLoading()) return;
+    if (!W || !H) return;
+    if (tiles.isLoading() && Date.now() - movedAt < 1000) { tidyT = setTimeout(tidy, 250); return; } // give the map picture a second to arrive
     const all = [...map.getPane("markerPane").children].map((el) => ({ el, c: el.firstElementChild }));
     const round = all.filter((m) => m.c && (m.c.matches(".grp, .bubble") || m.c.querySelector("b") && m.c.matches(".logo-pin")));
-    if (!round.length) return;
+    if (!all.length) return;
     let sum = null; // running total of dark points, so any square is counted at once
     try {
       const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -177,7 +218,9 @@
     const at = (v, m) => Math.max(0, Math.min(m, Math.round(v)));
     const ink = (x, y, r) => { if (!sum) return 0; const a = at(x - r, W), b = at(x + r, W), c = at(y - r, H), d = at(y + r, H), w = W + 1; return sum[d * w + b] - sum[c * w + b] - sum[d * w + a] + sum[c * w + a]; };
     const home = (m) => { const p = L.DomUtil.getPosition(m.el), q = map.containerPointToLayerPoint([0, 0]); return [p.x - q.x, p.y - q.y]; };
-    const placed = all.filter((m) => !round.includes(m) && m.c).map((m) => { const [x, y] = home(m); return [x, y - 17, 15]; });
+    const byEl = new Map([...markers.values()].filter((m) => m._icon).map((m) => [m._icon, m])), pins = [], placed = [];
+    all.forEach((e) => { if (round.includes(e) || !e.c) return; const [x, y] = home(e), m = byEl.get(e.el); if (m) pins.push({ m, x, y: y - logoSize(map.getZoom()) / 2 }); else placed.push([x, y - 17, 15]); });
+    spread(pins, placed, ink, W, H);
     round.map((m) => ({ ...m, d: m.el.offsetWidth, p: home(m) })).sort((a, b) => b.d - a.d).forEach((m) => {
       const r = m.d / 2, [hx, hy] = m.p, badge = m.c.matches(".logo-pin"); let best = null;
       if (hx < -40 || hy < -40 || hx > W + 40 || hy > H + 40) return;
@@ -191,13 +234,14 @@
       m.el.style.marginLeft = `${best[1] - r}px`; m.el.style.marginTop = `${best[2] - r}px`;
     });
   }
-  tiles.on("load", tidySoon); map.on("moveend layeradd resize", tidySoon);
+  tiles.on("load", tidySoon); map.on("moveend layeradd resize", tidySoon).on("movestart", () => { movedAt = Date.now(); });
+  map.on("zoomend", () => markers.forEach((m) => { if (m._icon) movePin(m, null); })); // the size for the new zoom at once
   const markers = new Map();
   let pendingFit = null, meMarker = null;
 
   function pinIcon(s, active) {
     const b = B[s.brand];
-    if (LOGO.includes(s.brand)) { const d = active ? 42 : 34; return L.divIcon({ className: "", html: `<div class="logo-pin${active ? " active" : ""}"${logoVar(s.brand)}></div>`, iconSize: [d, d], iconAnchor: [d / 2, d], popupAnchor: [0, -30] }); }
+    if (LOGO.includes(s.brand)) { const d = logoSize(map.getZoom()) + (active ? 6 : 0); return L.divIcon({ className: "", html: `<div class="logo-pin${active ? " active" : ""}"${logoVar(s.brand)}></div>`, iconSize: [d, d], iconAnchor: [d / 2, d], popupAnchor: [0, -30] }); }
     return L.divIcon({
       className: "", html: `<div class="pin${active ? " active" : ""}" style="background:${b.c}"><b style="color:${b.ink}">${esc(b.n.charAt(0))}</b></div>`,
       iconSize: active ? [36, 36] : [28, 28], iconAnchor: active ? [18, 36] : [14, 28], popupAnchor: [0, -30]
@@ -333,7 +377,7 @@
     $("#loadMore").hidden = true;
     regs.forEach((x) => {
       const d = Math.round(16 + 4.5 * Math.log10(x.n));
-      L.marker([x.r.lat, x.r.lng], { title: `${x.r.n}: ${num(x.n)}`, icon: LOGO.includes(state.brand) ? L.divIcon({ className: "", html: `<div class="logo-pin"${logoVar(state.brand)}><b>${num(x.n)}</b></div>`, iconSize: [28, 28] }) : L.divIcon({ className: "", html: `<div class="bubble" style="width:${d}px;height:${d}px">${x.n > 999 ? (x.n / 1000).toFixed(1) + "k" : x.n}</div>`, iconSize: [d, d] }) })
+      L.marker([x.r.lat, x.r.lng], { title: `${x.r.n}: ${num(x.n)}`, icon: LOGO.includes(state.brand) ? L.divIcon({ className: "", html: `<div class="logo-pin"${logoVar(state.brand)}><b>${num(x.n)}</b></div>`, iconSize: [26, 26] }) : L.divIcon({ className: "", html: `<div class="bubble" style="width:${d}px;height:${d}px">${x.n > 999 ? (x.n / 1000).toFixed(1) + "k" : x.n}</div>`, iconSize: [d, d] }) })
         .on("click", () => update({ region: x.i, city: "" })).addTo(bubbles);
     });
     if (fit) fitTo([[bs, bw], [bn, be]], 0);
@@ -353,7 +397,7 @@
     clusters.addLayers(current.map((s) => {
       const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, false), alt: s.name }).bindPopup(() => popupHtml(s));
       steps(m, () => `<strong translate="no">${esc(s.name)}</strong><span${asIs(s)}>${esc(fullAddress(s))}</span><small>${esc(T.tip)}</small>`, 34).on("click", () => select(s.id, true));
-      m.brand = s.brand; markers.set(s.id, m); return m;
+      m.brand = s.brand; m.sid = s.id; markers.set(s.id, m); return m;
     }));
     if (!fit) return;
     if (state.me && state.region < 0 && current.length && !isFar()) fitTo(current.slice(0, 5).map((s) => [s.lat, s.lng]).concat([[state.me.lat, state.me.lng]]), 0.2);
@@ -363,8 +407,9 @@
   function select(id, fromMap) {
     const old = state.activeId, s = byId.get(id), m = markers.get(id);
     state.activeId = id;
-    if (old !== id && markers.has(old)) markers.get(old).setIcon(pinIcon(byId.get(old), false));
-    if (m) m.setIcon(pinIcon(s, true));
+    const dress = (k, on) => { k.setIcon(pinIcon(byId.get(k.sid), on)); k.setZIndexOffset(on ? 1000 : 0); if (k.moved) movePin(k, k.moved); };
+    if (old !== id && markers.has(old)) dress(markers.get(old), false);
+    if (m) dress(m, true);
     if (fromMap) {
       const at = current.indexOf(s);
       if (at >= state.shown && at < 400) { state.shown = at + 5; renderList(); }

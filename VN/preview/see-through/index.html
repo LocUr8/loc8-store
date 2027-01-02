@@ -39,6 +39,9 @@
 .topbar .lang-note { pointer-events: none; } /* the store count: a click goes through to the bar */
 .topbar a.brandmark:focus-visible { outline: none; }
 .topbar a.brandmark:focus-visible::after { outline: 3px solid #0b57d0; outline-offset: -3px; }
+/* 3. Logos moved apart: a fine line and a dot show the store's true place */
+.lead { position: absolute; z-index: -1; height: 0; border-top: 2px solid rgba(42, 33, 28, .65); margin-top: -1px; transform-origin: 0 50%; pointer-events: none; }
+.lead::before { content: ""; position: absolute; left: -3px; top: -4px; width: 6px; height: 6px; border-radius: 50%; background: #2a211c; box-shadow: 0 0 0 1.5px #fff; }
 /* 2. Circles with a number: the original colours, smaller, and moved clear of the place names (app.js) */
 .grp, .flag-theme .bubble { position: relative; font-size: 11px; letter-spacing: -.2px; border: 1.5px solid #fff; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent), 0 1px 4px rgba(0, 0, 0, .35); }
 .grp::after, .bubble::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* small to look at, still easy to tap */
@@ -92,7 +95,7 @@
 <script>window.LOC8 = {"data": "/VN/data", "v": "202701012001", "lang": "vi", "miles": 0, "logos": 1, "icons": "/app/logo/", "noLogo": ["shengsiong", "cj", "inthanin"], "t": {"all": "Tất cả / All", "allBrands": "Tất cả thương hiệu / All brands", "allRegions": "Tất cả / All", "allCities": "Tất cả / All", "open": "Đang mở / Open", "closed": "Đã đóng / Closed", "dir": "Chỉ đường / Directions", "call": "Gọi / Call", "stores": "cửa hàng / stores", "none": "Không tìm thấy cửa hàng phù hợp.<br>No stores match these filters.", "pick": "Chọn tỉnh, thành phố hoặc tìm kiếm để xem cửa hàng. / Choose a region, or search, to see stores.", "loading": "Đang tải danh sách cửa hàng… / Loading stores…", "error": "Không tải được danh sách cửa hàng. Vui lòng tải lại trang. / The store list could not be loaded. Please refresh the page.", "h24": "Mở cửa 24 giờ / Open 24 hours", "closedToday": "Hôm nay đóng cửa / Closed today", "locating": "Đang định vị… / Locating…", "denied": "Vị trí đang bị chặn. Hãy cho phép vị trí cho trang này trong trình duyệt, hoặc nhập tên thành phố rồi bấm Tìm kiếm.<br>Location is blocked. Allow location for this site in your browser, or type a city and press Search.", "noGeo": "Không xác định được vị trí. Hãy nhập tên thành phố rồi bấm Tìm kiếm.<br>Your location could not be found. Type a city and press Search instead.", "far": "Cửa hàng gần nhất cách bạn hơn 100 km. Kiểm tra quốc gia đã chọn ở đầu trang.<br>The nearest store is over 100 km (62 miles) away. Check the country selected at the top.", "here": "Vị trí của bạn / You are here", "tip": "Bấm để xem thêm / Click for more", "hours": "Giờ mở cửa / Opening hours"}}; LOC8.pages = 1;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="/app/label.js?v=202701012001"></script>
-<script src="app.js?t=5"></script>
+<script src="label.js?t=1"></script>
+<script src="app.js?t=9"></script>
 </body>
 </html>
