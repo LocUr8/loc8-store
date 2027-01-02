@@ -7,7 +7,7 @@ window.twoStep = (map) => {
   function full(m) { hide(); m.openPopup(); }
   function show(m, html, up) {
     hide();
-    tip = L.tooltip({ direction: "top", offset: [0, -up], className: finger ? "brief tap" : "brief", opacity: 1 }).setLatLng(m.getLatLng()).setContent(html()).addTo(map);
+    tip = L.tooltip({ direction: "top", offset: m.moved ? [m.moved[0], m.moved[1] - up] : [0, -up], className: finger ? "brief tap" : "brief", opacity: 1 }).setLatLng(m.getLatLng()).setContent(html()).addTo(map);
     shown = m;
     if (!finger) return;
     const el = tip.getElement();

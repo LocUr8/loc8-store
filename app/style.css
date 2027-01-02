@@ -244,3 +244,11 @@ a.brand-pill, .leaflet-popup-content a.brand-pill { text-decoration: none; }
 .brief strong { display: block; font-size: 15px; color: #0b57d0; }
 .brief span { display: block; font-size: 12px; color: var(--muted); }
 .brief small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); opacity: .8; }
+
+/* The whole top bar leads to the country's main page; the country list stays its own button on top */
+.topbar a.brandmark { color: inherit; text-decoration: none; }
+.topbar a.brandmark::after { content: ""; position: absolute; inset: 0; }
+.topbar .country { position: relative; z-index: 1; }
+.topbar .lang-note { pointer-events: none; } /* the store count: a click goes through to the bar */
+.topbar a.brandmark:focus-visible { outline: none; }
+.topbar a.brandmark:focus-visible::after { outline: 3px solid #0b57d0; outline-offset: -3px; }

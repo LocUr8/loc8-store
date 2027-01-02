@@ -67,3 +67,11 @@
   .locator { scroll-margin-top: -4px; }
   .locator[data-view="list"] { height: calc(100vh - 148px); height: calc(100dvh - 148px); }
 }
+
+/* Logos moved apart: a fine line and a dot show the store's true place */
+.lead { position: absolute; z-index: -1; height: 0; border-top: 2px solid rgba(42, 33, 28, .65); margin-top: -1px; transform-origin: 0 50%; pointer-events: none; }
+.lead::before { content: ""; position: absolute; left: -3px; top: -4px; width: 6px; height: 6px; border-radius: 50%; background: #2a211c; box-shadow: 0 0 0 1.5px #fff; }
+/* Circles with a number: the original colours, smaller, and moved clear of the place names (app.js) */
+.clear-map .grp, .clear-map.flag-theme .bubble { position: relative; font-size: 11px; letter-spacing: -.2px; border: 1.5px solid #fff; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent), 0 1px 4px rgba(0, 0, 0, .35); }
+.clear-map .grp::after, .clear-map .bubble::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* small to look at, still easy to tap */
+.clear-map .logo-pin b { min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; }
