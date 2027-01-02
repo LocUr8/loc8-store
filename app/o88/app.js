@@ -221,11 +221,22 @@
 
   // ---------- filters ----------
   const haystack = (s) => s._h || (s._h = fold([s.name, B[s.brand].n, s.address, s.city, PG && PG.x[s.id - 1] ? PG.p[PG.x[s.id - 1][1]][1] : "", idx.regions[s.region].n, s.pc].join(" ")));
+  // Vietnam: "Quan 1", "Q1", "Q.1", "District 1" mean that district only (not 10, 11, 12, nor "Quan ... 1" elsewhere); the same for wards and numbered streets; other numbers match whole
+  function terms(q) {
+    q = fold(q.trim());
+    if (cfg.lang !== "vi") return q.split(/\s+/).filter(Boolean);
+    const exact = [];
+    q = q.replace(/[,;]+/g, " ")
+      .replace(/(?<![a-z0-9])(?:(quan|q\.?|district|dist\.?)|(phuong|p\.|ward)|((?:duong |street )?(?:so|no\.?)|street))\s*0*(\d{1,2})(?![a-z0-9])/g, (m, d, w, s, n) => { exact.push(`${d ? "quan" : w ? "phuong" : /^(duong|street)/.test(s) ? "duong so" : "so"} ${n}`); return " "; });
+    return [...exact.map((t) => new RegExp(`(?<![a-z0-9])${t.replace(/ (?=\d)/, " 0*")}(?![a-z0-9])`)),
+      ...q.split(/\s+/).filter(Boolean).map((w) => /^\d+$/.test(w) ? new RegExp(`(?<!\\d)${w}(?!\\d)`) : w)];
+  }
+  const hit = (s, w) => typeof w === "string" ? haystack(s).includes(w) : w.test(haystack(s));
   function filtered() {
-    const words = fold(state.q.trim()).split(/\s+/).filter(Boolean);
+    const words = terms(state.q);
     const list = stores.filter((s) =>
       (!state.brand || s.brand === state.brand) && (state.region < 0 || s.region === state.region) &&
-      (!state.city || s.city === state.city) && words.every((w) => haystack(s).includes(w)) &&
+      (!state.city || s.city === state.city) && words.every((w) => hit(s, w)) &&
       (!state.openNow || isOpen(s) === true));
     if (state.me) {
       list.forEach((s) => (s._d = km(state.me, s)));
